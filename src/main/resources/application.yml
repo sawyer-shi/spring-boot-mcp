@@ -1,0 +1,60 @@
+# Spring Boot Application Configuration / Spring Boot 应用配置
+server:
+  port: 8088  # Application port / 应用端口
+
+spring:
+  application:
+    name: spring-boot-mcp
+  
+  # H2 Database Configuration / H2 数据库配置
+  datasource:
+    url: jdbc:h2:file:./data/testdb;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
+    driver-class-name: org.h2.Driver
+    username: sa
+    password: 
+  
+  # H2 Console Configuration / H2 控制台配置
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+      settings:
+        web-allow-others: true
+  
+  # JPA Configuration / JPA 配置
+  jpa:
+    database-platform: org.hibernate.dialect.H2Dialect
+    hibernate:
+      ddl-auto: create-drop  # Recreate tables on startup / 启动时重新创建表
+    show-sql: true  # Show SQL queries in console / 在控制台显示SQL查询
+    properties:
+      hibernate:
+        format_sql: true  # Format SQL output / 格式化SQL输出
+        
+  # Cache Configuration / 缓存配置
+  cache:
+    type: simple  # Use simple cache provider / 使用简单缓存提供者
+    
+  # Jackson Configuration / Jackson 配置
+  jackson:
+    serialization:
+      fail-on-empty-beans: false  # Don't fail on empty beans / 不因空Bean失败
+      write-dates-as-timestamps: false  # Use ISO format for dates / 日期使用ISO格式
+
+# Logging Configuration / 日志配置
+logging:
+  level:
+    com.example: DEBUG  # Debug level for application packages / 应用包的调试级别
+    org.springframework.web: INFO
+    org.hibernate.SQL: DEBUG
+    org.hibernate.type.descriptor.sql.BasicBinder: TRACE
+
+# Management endpoints / 管理端点
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: always

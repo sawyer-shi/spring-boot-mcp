@@ -1,0 +1,5 @@
+#NOTE: This is a Maven Resolver internal implementation file, its format can be changed without prior notice.
+#Tue Aug 19 16:27:53 GMT+08:00 2025
+http\://192.168.100.230\:8081/nexus/content/groups/public/.lastUpdated=1755592072823
+https\://repo.spring.io/milestone/.lastUpdated=1755592073302
+http\://192.168.100.230\:8081/nexus/content/groups/public/.error=

@@ -1,84 +1,101 @@
 # Spring Boot MCP Application
 
-一个标准的Spring Boot 3.x应用程序，提供商品、客户、订单管理和交易统计报表功能。
+一个基于Spring Boot 3.x的企业级应用程序，提供商品、客户、订单管理和交易统计报表功能，并通过MCP (Model Context Protocol) 协议为AI平台提供服务。
 
-A standard Spring Boot 3.x application providing Product, Customer, Order management and Transaction Reports functionality.
+A Spring Boot 3.x enterprise application providing Product, Customer, Order management and Transaction Reports functionality, with MCP (Model Context Protocol) support for AI platforms.
 
-## 项目概述 / Project Overview
+## 🚀 项目概述 / Project Overview
 
-本项目是一个基于Spring Boot 3.x和JDK 17构建的企业级应用程序，使用H2内存数据库作为本地缓存数据库。项目提供了完整的商品、客户、订单管理功能，以及强大的交易统计报表系统。
+本项目是一个基于Spring Boot 3.x和JDK 17构建的企业级应用程序，使用H2文件数据库作为数据存储。项目不仅提供了完整的商品、客户、订单管理功能，还实现了标准的MCP协议，可以与Dify、CherryStudio等AI平台无缝集成。
 
-This project is an enterprise-level application built with Spring Boot 3.x and JDK 17, using H2 in-memory database as local cache database. It provides complete Product, Customer, Order management functionality, along with powerful transaction reporting system.
+This project is an enterprise-level application built with Spring Boot 3.x and JDK 17, using H2 file database for data storage. It provides complete Product, Customer, Order management functionality and implements standard MCP protocol for seamless integration with AI platforms like Dify and CherryStudio.
 
-## 技术栈 / Technology Stack
+## 🛠️ 技术栈 / Technology Stack
 
 - **框架 / Framework**: Spring Boot 3.2.0
 - **Java版本 / Java Version**: JDK 17
-- **数据库 / Database**: H2 In-Memory Database (本地缓存数据库)
+- **数据库 / Database**: H2 File Database (文件数据库)
 - **ORM**: Spring Data JPA + Hibernate
 - **缓存 / Caching**: Spring Cache (Simple Cache Provider)
 - **构建工具 / Build Tool**: Maven
 - **端口 / Port**: 8088
+- **MCP协议 / MCP Protocol**: StreamableHTTP (JSON-RPC 2.0)
 
-## 核心功能 / Core Features
+## 🎯 核心功能 / Core Features
 
 ### 1. 商品管理 / Product Management
-- 商品查询 (支持多条件搜索) / Product Query (Multi-criteria search support)
-- 商品创建 / Product Creation
-- 商品更新 / Product Update
-- 库存管理 / Inventory Management
-- 类别管理 / Category Management
+- ✅ 商品查询 (支持多条件搜索) / Product Query (Multi-criteria search support)
+- ✅ 商品创建和更新 / Product Creation and Update
+- ✅ 库存管理 / Inventory Management
+- ✅ 类别管理 / Category Management
 
 ### 2. 客户管理 / Customer Management
-- 客户查询 (支持多条件搜索) / Customer Query (Multi-criteria search support)
-- 客户创建 / Customer Creation
-- 客户更新 / Customer Update
-- 客户类型管理 (个人/企业/VIP) / Customer Type Management (Individual/Business/VIP)
-- 客户状态管理 / Customer Status Management
+- ✅ 客户查询 (支持多条件搜索) / Customer Query (Multi-criteria search support)
+- ✅ 客户创建和更新 / Customer Creation and Update
+- ✅ 客户类型管理 (个人/企业/VIP) / Customer Type Management (Individual/Business/VIP)
+- ✅ 客户状态管理 / Customer Status Management
 
 ### 3. 订单管理 / Order Management
-- 订单查询 (支持多条件搜索) / Order Query (Multi-criteria search support)
-- 订单创建 / Order Creation
-- 订单更新 / Order Update
-- 订单状态管理 / Order Status Management
-- 支付状态管理 / Payment Status Management
-- 库存自动扣减 / Automatic Inventory Deduction
+- ✅ 订单查询 (支持多条件搜索) / Order Query (Multi-criteria search support)
+- ✅ 订单创建和更新 / Order Creation and Update
+- ✅ 订单状态管理 / Order Status Management
+- ✅ 支付状态管理 / Payment Status Management
+- ✅ 库存自动扣减 / Automatic Inventory Deduction
 
 ### 4. 交易统计报表 / Transaction Reports
-- 综合交易报表 (宽表查询) / Comprehensive Transaction Report (Wide Table Query)
-- 按类别销售统计 / Sales Statistics by Category
-- 按客户销售统计 / Sales Statistics by Customer
-- 最畅销商品统计 / Top Selling Products Statistics
-- 月度销售趋势 / Monthly Sales Trend
-- 订单状态分布 / Order Status Distribution
-- 支付状态分布 / Payment Status Distribution
+- ✅ 综合交易报表 (宽表查询) / Comprehensive Transaction Report (Wide Table Query)
+- ✅ 按类别销售统计 / Sales Statistics by Category
+- ✅ 按客户销售统计 / Sales Statistics by Customer
 
-## API接口列表 / API Endpoints
+### 5. MCP协议支持 / MCP Protocol Support
+- ✅ **StreamableHTTP协议** / StreamableHTTP Protocol: 基于HTTP的MCP实现
+- ✅ **JSON-RPC 2.0** / JSON-RPC 2.0: 标准的消息格式
+- ✅ **多平台兼容** / Multi-platform Compatible: 支持Dify、CherryStudio等
+- ✅ **工具集成** / Tool Integration: 所有业务功能都可作为AI工具使用
+- ✅ **实时流式传输** / Real-time Streaming: 支持SSE流式数据传输
+
+## 🌐 MCP端点 / MCP Endpoints
+
+### MCP协议端点 / MCP Protocol Endpoints
+```
+GET  /mcp                    # MCP服务器发现 / Server Discovery
+POST /mcp                    # MCP协议消息处理 / Protocol Message Handling
+GET  /mcp/stream/{clientId}  # SSE流式传输 / SSE Streaming
+GET  /mcp/test              # 连接测试 / Connection Test
+```
+
+### 可用MCP工具 / Available MCP Tools
+1. **get_products** - 获取产品信息 / Get Product Information
+2. **get_customers** - 获取客户信息 / Get Customer Information  
+3. **get_orders** - 获取订单信息 / Get Order Information
+4. **generate_report** - 生成业务报表 / Generate Business Reports
+
+## 📋 传统REST API接口 / Traditional REST API Endpoints
 
 ### 商品接口 / Product APIs
-1. **商品查询** / Product Query: `GET /api/products`
-2. **商品创建** / Product Create: `POST /api/products`
-3. **商品更新** / Product Update: `PUT /api/products/{id}`
+- `GET /api/products` - 商品查询 / Product Query
+- `POST /api/products` - 商品创建 / Product Create
+- `PUT /api/products/{id}` - 商品更新 / Product Update
 
 ### 客户接口 / Customer APIs
-4. **客户查询** / Customer Query: `GET /api/customers`
-5. **客户创建** / Customer Create: `POST /api/customers`
-6. **客户更新** / Customer Update: `PUT /api/customers/{id}`
+- `GET /api/customers` - 客户查询 / Customer Query
+- `POST /api/customers` - 客户创建 / Customer Create
+- `PUT /api/customers/{id}` - 客户更新 / Customer Update
 
 ### 订单接口 / Order APIs
-7. **订单查询** / Order Query: `GET /api/orders`
-8. **订单创建** / Order Create: `POST /api/orders`
-9. **订单更新** / Order Update: `PUT /api/orders/{id}`
+- `GET /api/orders` - 订单查询 / Order Query
+- `POST /api/orders` - 订单创建 / Order Create
+- `PUT /api/orders/{id}` - 订单更新 / Order Update
 
 ### 报表接口 / Report APIs
-10. **交易统计报表查询** / Transaction Report Query: `GET /api/reports/transactions`
+- `GET /api/reports/transactions` - 交易统计报表 / Transaction Report
 
-## 快速开始 / Quick Start
+## 🚀 快速开始 / Quick Start
 
 ### 前置要求 / Prerequisites
-- JDK 17 或更高版本 / JDK 17 or higher
-- Maven 3.6+ 
-- Git
+- **JDK 17** 或更高版本 / JDK 17 or higher
+- **Maven 3.6+**
+- **Git**
 
 ### 安装和运行 / Installation and Running
 
@@ -100,90 +117,34 @@ mvn spring-boot:run
 
 4. **访问应用** / Access the application
 - 应用地址 / Application URL: http://localhost:8088
+- MCP服务发现 / MCP Server Discovery: http://localhost:8088/mcp
 - H2数据库控制台 / H2 Console: http://localhost:8088/h2-console
-  - JDBC URL: `jdbc:h2:mem:testdb`
+  - JDBC URL: `jdbc:h2:file:./data/testdb`
   - 用户名 / Username: `sa`
   - 密码 / Password: (空 / empty)
 
-## API使用示例 / API Usage Examples
+## 🤖 AI平台集成 / AI Platform Integration
 
-### 1. 商品查询 / Product Query
-```bash
-# 获取所有商品 / Get all products
-curl http://localhost:8088/api/products
+### Dify集成 / Dify Integration
+1. 在Dify中添加MCP服务器
+2. 服务器地址: `http://你的IP:8088/mcp`
+3. 协议类型: StreamableHTTP
+4. Dify将自动发现可用工具
 
-# 根据名称搜索商品 / Search products by name
-curl "http://localhost:8088/api/products?name=iPhone"
+### CherryStudio集成 / CherryStudio Integration
+1. 在CherryStudio中配置MCP服务器
+2. 端点URL: `http://你的IP:8088/mcp`
+3. 支持实时流式数据传输
 
-# 根据类别筛选商品 / Filter products by category
-curl "http://localhost:8088/api/products?category=Electronics"
+### 使用示例 / Usage Examples
 
-# 根据价格范围筛选 / Filter by price range
-curl "http://localhost:8088/api/products?minPrice=100&maxPrice=1000"
-```
+**通过AI平台使用自然语言查询：**
+- "显示所有产品信息"
+- "查找VIP客户列表"
+- "生成本月销售报表"
+- "查看待处理的订单"
 
-### 2. 商品创建 / Product Creation
-```bash
-curl -X POST http://localhost:8088/api/products \
-  -H "Content-Type: application/json" \
-  -d '{
-    "name": "Test Product",
-    "description": "A test product",
-    "price": 99.99,
-    "stockQuantity": 100,
-    "category": "Test"
-  }'
-```
-
-### 3. 客户查询 / Customer Query
-```bash
-# 获取所有客户 / Get all customers
-curl http://localhost:8088/api/customers
-
-# 根据名称搜索客户 / Search customers by name
-curl "http://localhost:8088/api/customers?name=John"
-
-# 获取VIP客户 / Get VIP customers
-curl http://localhost:8088/api/customers/vip
-```
-
-### 4. 客户创建 / Customer Creation
-```bash
-curl -X POST http://localhost:8088/api/customers \
-  -H "Content-Type: application/json" \
-  -d '{
-    "name": "Test Customer",
-    "email": "test@example.com",
-    "phone": "+1-555-0123",
-    "address": "123 Test St"
-  }'
-```
-
-### 5. 订单查询 / Order Query
-```bash
-# 获取所有订单 / Get all orders
-curl http://localhost:8088/api/orders
-
-# 根据客户ID查询订单 / Query orders by customer ID
-curl "http://localhost:8088/api/orders?customerId=1"
-
-# 根据状态筛选订单 / Filter orders by status
-curl "http://localhost:8088/api/orders?status=PENDING"
-```
-
-### 6. 交易统计报表 / Transaction Report
-```bash
-# 获取交易统计报表 / Get transaction report
-curl "http://localhost:8088/api/reports/transactions?startDate=2024-01-01T00:00:00&endDate=2024-12-31T23:59:59"
-
-# 获取类别销售统计 / Get sales by category
-curl "http://localhost:8088/api/reports/sales-by-category?startDate=2024-01-01T00:00:00&endDate=2024-12-31T23:59:59"
-
-# 获取最畅销商品 / Get top selling products
-curl "http://localhost:8088/api/reports/top-products?startDate=2024-01-01T00:00:00&endDate=2024-12-31T23:59:59&limit=5"
-```
-
-## 数据模型 / Data Models
+## 📊 数据模型 / Data Models
 
 ### Product (商品)
 - id: 商品ID / Product ID
@@ -214,7 +175,7 @@ curl "http://localhost:8088/api/reports/top-products?startDate=2024-01-01T00:00:
 - orderDate: 订单日期 / Order Date
 - shippingAddress: 收货地址 / Shipping Address
 
-## 项目结构 / Project Structure
+## 🏗️ 项目结构 / Project Structure
 
 ```
 src/main/java/com/example/
@@ -225,7 +186,8 @@ src/main/java/com/example/
 │   ├── ProductController.java             # 商品控制器 / Product Controller
 │   ├── CustomerController.java            # 客户控制器 / Customer Controller
 │   ├── OrderController.java               # 订单控制器 / Order Controller
-│   └── TransactionReportController.java   # 报表控制器 / Report Controller
+│   ├── TransactionReportController.java   # 报表控制器 / Report Controller
+│   └── UniversalMcpController.java        # MCP控制器 / MCP Controller
 ├── dto/                                   # 数据传输对象 / Data Transfer Objects
 │   └── TransactionReportDto.java          # 交易报表DTO / Transaction Report DTO
 ├── entity/                                # 实体类 / Entity Classes
@@ -245,53 +207,104 @@ src/main/java/com/example/
     └── TransactionReportService.java      # 报表服务 / Report Service
 ```
 
-## 特性说明 / Features Description
+## ⚙️ 配置说明 / Configuration
 
-### 1. 本地缓存数据库 / Local Cache Database
-- 使用H2内存数据库，应用启动时自动创建表结构
-- 预填充示例数据，方便测试和演示
-- 支持通过H2控制台直接查看和操作数据
+### 数据库配置 / Database Configuration
+项目默认使用H2文件数据库，数据持久化存储在 `./data/testdb.mv.db` 文件中。
 
-### 2. 宽表查询 / Wide Table Query
-- 交易统计报表使用原生SQL进行宽表查询
-- 一次查询获取商品、客户、订单的完整关联信息
-- 支持复杂的数据分析和统计功能
+The project uses H2 file database by default, with persistent data stored in `./data/testdb.mv.db` file.
 
-### 3. 缓存支持 / Caching Support
-- 使用Spring Cache对频繁查询的数据进行缓存
-- 提高应用性能，减少数据库访问
+### 网络配置 / Network Configuration
+- 服务器地址: `0.0.0.0` (监听所有网络接口)
+- 端口: `8088`
+- 支持跨域访问 / CORS enabled
 
-### 4. 数据验证 / Data Validation
-- 使用Bean Validation进行数据校验
-- 确保数据完整性和一致性
+### MCP协议配置 / MCP Protocol Configuration
+- 协议版本: `2025-03-26`
+- 传输方式: StreamableHTTP
+- 消息格式: JSON-RPC 2.0
+- 支持通知和流式传输
 
-### 5. 事务管理 / Transaction Management
-- 使用Spring事务管理确保数据一致性
-- 订单创建时自动扣减库存，订单取消时自动恢复库存
+## 🔧 API使用示例 / API Usage Examples
 
-## 开发说明 / Development Notes
+### 1. 商品查询 / Product Query
+```bash
+# 获取所有商品 / Get all products
+curl http://localhost:8088/api/products
 
-### 添加新功能 / Adding New Features
-1. 在相应的层次添加新的类或方法
-2. 遵循现有的命名约定和代码结构
-3. 添加适当的注释（支持中英文）
-4. 更新README文档
+# 根据名称搜索商品 / Search products by name
+curl "http://localhost:8088/api/products?name=iPhone"
 
-### 测试 / Testing
-- 应用启动后会自动创建示例数据
-- 可以通过H2控制台查看数据库状态
-- 使用curl或Postman测试API接口
+# 根据类别筛选商品 / Filter products by category
+curl "http://localhost:8088/api/products?category=Electronics"
+```
 
-### 故障排除 / Troubleshooting
-- 检查Java版本是否为JDK 17+
-- 确保端口8088未被占用
-- 查看控制台日志获取详细错误信息
+### 2. 创建商品 / Create Product
+```bash
+curl -X POST http://localhost:8088/api/products \
+  -H "Content-Type: application/json" \
+  -d '{
+    "name": "Test Product",
+    "description": "A test product",
+    "price": 99.99,
+    "stockQuantity": 100,
+    "category": "Test"
+  }'
+```
 
-## 许可证 / License
+### 3. MCP协议测试 / MCP Protocol Test
+```bash
+# 服务器发现 / Server Discovery
+curl http://localhost:8088/mcp
+
+# 连接测试 / Connection Test
+curl http://localhost:8088/mcp/test
+```
+
+## 🐛 故障排除 / Troubleshooting
+
+### 常见问题 / Common Issues
+
+1. **端口被占用** / Port Already in Use
+   - 检查端口8088是否被其他应用占用
+   - 修改 `application.yml` 中的端口配置
+
+2. **数据库连接失败** / Database Connection Failed
+   - 确保 `./data` 目录存在且可写
+   - 检查H2数据库文件权限
+
+3. **MCP连接失败** / MCP Connection Failed
+   - 确认服务器地址配置正确
+   - 检查网络连接和防火墙设置
+   - 查看服务器日志获取详细错误信息
+
+4. **Java版本问题** / Java Version Issue
+   - 确保使用JDK 17或更高版本
+   - 检查JAVA_HOME环境变量
+
+### 日志查看 / Log Viewing
+应用启动后，查看控制台日志获取详细的运行信息和错误提示。
+
+After application startup, check console logs for detailed runtime information and error messages.
+
+## 🎉 特性亮点 / Feature Highlights
+
+✅ **企业级架构** / Enterprise Architecture - 分层设计，易于维护和扩展
+✅ **数据持久化** / Data Persistence - H2文件数据库，重启后数据不丢失
+✅ **MCP协议支持** / MCP Protocol Support - 与主流AI平台无缝集成
+✅ **多平台兼容** / Multi-platform Compatible - 支持Dify、CherryStudio等
+✅ **实时数据流** / Real-time Streaming - 支持SSE流式数据传输
+✅ **完整的CRUD操作** / Complete CRUD Operations - 支持所有基本数据操作
+✅ **事务管理** / Transaction Management - 确保数据一致性
+✅ **缓存支持** / Caching Support - 提高查询性能
+✅ **数据验证** / Data Validation - 完整的输入验证机制
+✅ **双语支持** / Bilingual Support - 中英文注释和文档
+
+## 📄 许可证 / License
 
 MIT License
 
-## 联系方式 / Contact
+## 📞 联系方式 / Contact
 
 如有问题或建议，请通过以下方式联系：
 For questions or suggestions, please contact:
@@ -301,6 +314,6 @@ For questions or suggestions, please contact:
 
 ---
 
-**注意**: 本项目使用H2内存数据库，应用重启后数据会重置。如需持久化数据，请修改配置使用文件数据库或其他持久化数据库。
+**注意**: 本项目使用H2文件数据库，数据会持久化保存。如需清空数据，请删除 `./data/testdb.mv.db` 文件后重启应用。
 
-**Note**: This project uses H2 in-memory database. Data will be reset after application restart. For data persistence, please modify configuration to use file-based database or other persistent databases.
+**Note**: This project uses H2 file database with persistent data storage. To clear data, delete the `./data/testdb.mv.db` file and restart the application.

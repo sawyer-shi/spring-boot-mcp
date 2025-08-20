@@ -1,0 +1,7 @@
+#NOTE: This is a Maven Resolver internal implementation file, its format can be changed without prior notice.
+#Tue Aug 19 18:01:50 GMT+08:00 2025
+https\://repo.spring.io/milestone/.error=
+https\://repo.spring.io/milestone/.lastUpdated=1755597709136
+http\://maven.aliyun.com/nexus/content/repositories/central/.lastUpdated=1755597710144
+http\://192.168.100.230\:8081/nexus/content/groups/public/.error=Could not transfer artifact org.slf4j\:slf4j-parent\:pom\:1.7.32 from/to nexus (http\://192.168.100.230\:8081/nexus/content/groups/public/)\: Connect to 192.168.100.230\:8081 [/192.168.100.230] failed\: Connect timed out
+@default-nexus-http\://192.168.100.230\:8081/nexus/content/groups/public/.lastUpdated=1755597709918

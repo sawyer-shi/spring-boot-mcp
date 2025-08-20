@@ -1,0 +1,7 @@
+#NOTE: This is a Maven Resolver internal implementation file, its format can be changed without prior notice.
+#Tue Aug 19 18:05:10 GMT+08:00 2025
+https\://repo.spring.io/milestone/.error=
+https\://repo.spring.io/milestone/.lastUpdated=1755597908078
+http\://maven.aliyun.com/nexus/content/repositories/central/.lastUpdated=1755597910520
+http\://192.168.100.230\:8081/nexus/content/groups/public/.error=Could not transfer artifact org.apache.maven.plugins\:maven-shade-plugin\:jar\:3.5.0 from/to nexus (http\://192.168.100.230\:8081/nexus/content/groups/public/)\: Connect to 192.168.100.230\:8081 [/192.168.100.230] failed\: Connect timed out
+@default-nexus-http\://192.168.100.230\:8081/nexus/content/groups/public/.lastUpdated=1755597904087

@@ -89,11 +89,11 @@ public class UniversalMcpController {
         
         // Log client connection details / 记录客户端连接详情
         System.out.println("=== MCP Server Discovery ===");
-        System.out.println("🔍 Client Type Detected: " + clientType.toUpperCase());
-        System.out.println("🔍 User-Agent: " + (userAgent != null ? userAgent : "null"));
-        System.out.println("🔍 Remote Address: " + request.getRemoteAddr());
-        System.out.println("🔍 Request Method: " + request.getMethod());
-        System.out.println("🔍 Request URI: " + request.getRequestURI());
+        System.out.println("Client Type Detected: " + clientType.toUpperCase());
+        System.out.println("User-Agent: " + (userAgent != null ? userAgent : "null"));
+        System.out.println("Remote Address: " + request.getRemoteAddr());
+        System.out.println("Request Method: " + request.getMethod());
+        System.out.println("Request URI: " + request.getRequestURI());
         System.out.println("============================");
         
         Map<String, Object> serverInfo = new HashMap<>();
@@ -128,7 +128,7 @@ public class UniversalMcpController {
             ));
         }
         
-        System.out.println("📤 Sending server discovery to " + clientType + ": " + serverInfo);
+        System.out.println("Sending server discovery to " + clientType + ": " + serverInfo);
         
         return createResponseBuilder(clientType).body(serverInfo);
     }
@@ -160,18 +160,18 @@ public class UniversalMcpController {
         
         // Enhanced client connection logging / 增强的客户端连接日志
         System.out.println("=== MCP POST Request ===");
-        System.out.println("🎯 CLIENT TYPE: " + clientType.toUpperCase());
-        System.out.println("🔍 User-Agent: " + (userAgent != null ? userAgent : "null"));
-        System.out.println("🔍 Remote Address: " + httpRequest.getRemoteAddr());
-        System.out.println("🔍 Content-Type: " + httpRequest.getHeader("Content-Type"));
-        System.out.println("🔍 Accept: " + httpRequest.getHeader("Accept"));
-        System.out.println("🔍 Content-Length: " + httpRequest.getHeader("Content-Length"));
-        System.out.println("🔍 Request Body: " + request);
+        System.out.println("CLIENT TYPE: " + clientType.toUpperCase());
+        System.out.println("User-Agent: " + (userAgent != null ? userAgent : "null"));
+        System.out.println("Remote Address: " + httpRequest.getRemoteAddr());
+        System.out.println("Content-Type: " + httpRequest.getHeader("Content-Type"));
+        System.out.println("Accept: " + httpRequest.getHeader("Accept"));
+        System.out.println("Content-Length: " + httpRequest.getHeader("Content-Length"));
+        System.out.println("Request Body: " + request);
         System.out.println("========================");
         
         // Handle empty request - more lenient for Dify
         if (request == null || request.isEmpty()) {
-            System.out.println("❌ Empty request body from " + clientType);
+            System.out.println("ERROR: Empty request body from " + clientType);
             // For Dify, return a more specific error
             if ("dify".equals(clientType)) {
                 return createJsonRpcError(1, -32700, "Parse error: Request body is empty or invalid JSON", clientType);
@@ -188,22 +188,22 @@ public class UniversalMcpController {
 
             // Validate required fields - more specific for Dify
             if (method == null || method.trim().isEmpty()) {
-                System.out.println("❌ Missing or empty method field from " + clientType);
+                System.out.println("ERROR: Missing or empty method field from " + clientType);
                 Object requestId = id != null ? id : 1;
                 return createJsonRpcError(requestId, -32600, "Invalid Request: 'method' field is required", clientType);
             }
 
             // Handle notifications (methods starting with "notifications/")
             if (method.startsWith("notifications/")) {
-                System.out.println("📢 Processing notification: " + method + " from client: " + clientType);
+                System.out.println("Processing notification: " + method + " from client: " + clientType);
                 handleNotification(method, params, clientType);
                 
                 // Different response strategies for different clients
                 if ("dify".equals(clientType)) {
                     // For Dify notifications, return 204 No Content (standard JSON-RPC behavior)
                     // Notifications should NOT have any response body according to JSON-RPC 2.0 spec
-                    System.out.println("📤 Sending 204 No Content to Dify for notification: " + method);
-                    System.out.println("📤 No response body for notification (JSON-RPC 2.0 standard)");
+                    System.out.println("Sending 204 No Content to Dify for notification: " + method);
+                    System.out.println("No response body for notification (JSON-RPC 2.0 standard)");
                     
                     ResponseEntity<Void> responseEntity = ResponseEntity.noContent()
                         .header("Access-Control-Allow-Origin", "*")
@@ -213,11 +213,11 @@ public class UniversalMcpController {
                         .build();
                     
                     // Log response details for notification
-                    System.out.println("📋 Notification Response Details:");
+                    System.out.println("Notification Response Details:");
                     System.out.println("   Status Code: " + responseEntity.getStatusCode());
                     System.out.println("   Headers: " + responseEntity.getHeaders());
                     System.out.println("   Body: " + responseEntity.getBody() + " (empty for notifications)");
-                    System.out.println("⏳ WAITING: Expecting Dify to send 'tools/list' request next...");
+                    System.out.println("WAITING: Expecting Dify to send 'tools/list' request next...");
                     System.out.println("========================");
                     
                     return responseEntity;
@@ -230,19 +230,19 @@ public class UniversalMcpController {
             }
             
             // Log method calls for debugging
-            System.out.println("🔧 Processing method: " + method + " from client: " + clientType);
-            System.out.println("🔧 Method parameters: " + params);
-            System.out.println("🔧 Request ID: " + id);
+            System.out.println("Processing method: " + method + " from client: " + clientType);
+            System.out.println("Method parameters: " + params);
+            System.out.println("Request ID: " + id);
             
             // Special attention to tools/list requests
             if ("tools/list".equals(method)) {
-                System.out.println("🎯 IMPORTANT: Dify is requesting tools list!");
-                System.out.println("🎯 This means MCP handshake was successful!");
+                System.out.println("IMPORTANT: Dify is requesting tools list!");
+                System.out.println("This means MCP handshake was successful!");
             }
 
             // Handle standard methods
             Object result = handleMethod(method, params, clientType);
-            System.out.println("🔧 Method result: " + result);
+            System.out.println("Method result: " + result);
 
             // Create JSON-RPC response
             Map<String, Object> response = new LinkedHashMap<>(); // Use LinkedHashMap for consistent ordering
@@ -250,23 +250,23 @@ public class UniversalMcpController {
             response.put("id", id != null ? id : 1); // Ensure id is never null
             response.put("result", result);
             
-            System.out.println("📤 Sending method response to " + clientType + ": " + response);
+            System.out.println("Sending method response to " + clientType + ": " + response);
             
             ResponseEntity<Map<String, Object>> responseEntity = createResponseBuilder(clientType).body(response);
             
             // Log response details
-            System.out.println("📋 Response Details:");
+            System.out.println("Response Details:");
             System.out.println("   Status Code: " + responseEntity.getStatusCode());
             System.out.println("   Headers: " + responseEntity.getHeaders());
             System.out.println("   Body: " + responseEntity.getBody());
             
             // Special analysis for tools/list response
             if ("tools/list".equals(method)) {
-                System.out.println("🔍 TOOLS LIST ANALYSIS:");
+                System.out.println("TOOLS LIST ANALYSIS:");
                 if (result instanceof Map && ((Map<?, ?>) result).containsKey("tools")) {
                     Object tools = ((Map<?, ?>) result).get("tools");
                     if (tools instanceof List) {
-                        System.out.println("   ✅ Tools array found with " + ((List<?>) tools).size() + " tools");
+                        System.out.println("   Tools array found with " + ((List<?>) tools).size() + " tools");
                         for (int i = 0; i < ((List<?>) tools).size(); i++) {
                             Object tool = ((List<?>) tools).get(i);
                             if (tool instanceof Map) {
@@ -276,14 +276,14 @@ public class UniversalMcpController {
                         }
                     }
                 }
-                System.out.println("🎯 Dify should now display these tools in the interface!");
+                System.out.println("Dify should now display these tools in the interface!");
             }
             System.out.println("========================");
             
             return responseEntity;
                 
         } catch (Exception e) {
-            System.out.println("❌ Exception occurred:");
+            System.out.println("ERROR: Exception occurred:");
             System.out.println("   Exception Type: " + e.getClass().getSimpleName());
             System.out.println("   Exception Message: " + e.getMessage());
             System.out.println("   Client Type: " + clientType);
@@ -425,10 +425,10 @@ public class UniversalMcpController {
         }
         
         // Log detection details for debugging / 记录检测详情用于调试
-        System.out.println("🕵️ Client Type Detection Result:");
-        System.out.println("   ➤ Detected Type: " + detectedType.toUpperCase());
-        System.out.println("   ➤ Detection Reason: " + detectionReason);
-        System.out.println("   ➤ Remote Address: " + request.getRemoteAddr());
+        System.out.println("Client Type Detection Result:");
+        System.out.println("   Detected Type: " + detectedType.toUpperCase());
+        System.out.println("   Detection Reason: " + detectionReason);
+        System.out.println("   Remote Address: " + request.getRemoteAddr());
         
         return detectedType;
     }
@@ -458,18 +458,18 @@ public class UniversalMcpController {
         switch (method) {
             case "notifications/initialized" -> {
                 // Client has completed initialization
-                System.out.println("✅ Client initialized successfully: " + clientType);
+                System.out.println("SUCCESS: Client initialized successfully: " + clientType);
             }
             case "notifications/cancelled" -> {
                 // Operation was cancelled
-                System.out.println("⚠️ Operation cancelled by client: " + clientType);
+                System.out.println("WARNING: Operation cancelled by client: " + clientType);
             }
             case "notifications/progress" -> {
                 // Progress update
-                System.out.println("📈 Progress update from client: " + clientType + " - " + params);
+                System.out.println("PROGRESS: Progress update from client: " + clientType + " - " + params);
             }
             default -> {
-                System.out.println("❓ Unknown notification: " + method + " from " + clientType + " with params: " + params);
+                System.out.println("UNKNOWN: Unknown notification: " + method + " from " + clientType + " with params: " + params);
             }
         }
     }
@@ -521,7 +521,7 @@ public class UniversalMcpController {
         serverInfo.put("version", "1.0.0");
         result.put("serverInfo", serverInfo);
         
-        System.out.println("🔧 Initialize response for " + clientType + " with protocol version: " + protocolVersion);
+        System.out.println("Initialize response for " + clientType + " with protocol version: " + protocolVersion);
         
         return result;
     }
@@ -567,7 +567,7 @@ public class UniversalMcpController {
                 case "get_customers" -> handleCustomersCall(arguments, clientType);
                 case "get_orders" -> handleOrdersCall(arguments, clientType);
                 case "generate_report" -> handleReportCall(arguments, clientType);
-                default -> "❌ Unknown tool: " + name + "\n\nAvailable tools: get_products, get_customers, get_orders, generate_report";
+                default -> "ERROR: Unknown tool: " + name + "\n\nAvailable tools: get_products, get_customers, get_orders, generate_report";
             };
             
             return Map.of(
@@ -634,10 +634,10 @@ public class UniversalMcpController {
         var orders = orderService.getAllOrders();
         
         if ("dify".equals(clientType)) {
-            return "📋 **Orders** (" + orders.size() + " items)\n\n" + 
+            return "**Orders** (" + orders.size() + " items)\n\n" + 
                    orders.stream()
                          .limit(8)
-                         .map(o -> "🔹 **" + o.toString() + "**")
+                         .map(o -> "- **" + o.toString() + "**")
                          .reduce("", (a, b) -> a + b + "\n");
         } else {
             return "Orders (" + orders.size() + " items):\n\n" + 
@@ -654,10 +654,10 @@ public class UniversalMcpController {
         var reports = transactionReportService.getTransactionReport(startDate, endDate);
         
         if ("dify".equals(clientType)) {
-            return "📊 **Transaction Report** (Last 30 days)\n\n" +
-                   "📈 **Total transactions:** " + reports.size() + "\n" +
-                   "📅 **Period:** " + startDate.toLocalDate() + " to " + endDate.toLocalDate() + "\n\n" +
-                   "💡 **Status:** " + (reports.isEmpty() ? "No transactions found" : "Data successfully retrieved");
+            return "**Transaction Report** (Last 30 days)\n\n" +
+                   "**Total transactions:** " + reports.size() + "\n" +
+                   "**Period:** " + startDate.toLocalDate() + " to " + endDate.toLocalDate() + "\n\n" +
+                   "**Status:** " + (reports.isEmpty() ? "No transactions found" : "Data successfully retrieved");
         } else {
             return "Transaction Report (Last 30 days):\n\n" +
                    "Total transactions: " + reports.size() + "\n" +
@@ -699,7 +699,7 @@ public class UniversalMcpController {
     }
 
     private Map<String, Object> createToolError(String message, String clientType) {
-        String errorMessage = ("dify".equals(clientType) ? "❌ " : "Error: ") + message;
+        String errorMessage = ("dify".equals(clientType) ? "ERROR: " : "Error: ") + message;
         
         return Map.of(
             "content", Arrays.asList(
@@ -723,7 +723,7 @@ public class UniversalMcpController {
         response.put("id", requestId != null ? requestId : 1); // Ensure id is never null
         response.put("error", error);
         
-        System.out.println("📤 Sending error response to " + clientType + ": " + response);
+        System.out.println("Sending error response to " + clientType + ": " + response);
         
         return createResponseBuilder(clientType).body(response);
     }
@@ -739,7 +739,7 @@ public class UniversalMcpController {
         response.put("id", requestId != null ? requestId : 1); // Ensure id is never null
         response.put("error", error);
         
-        System.out.println("📤 Sending error response to " + clientType + ": " + response);
+        System.out.println("Sending error response to " + clientType + ": " + response);
         
         return createResponseBuilder(clientType).body(response);
     }

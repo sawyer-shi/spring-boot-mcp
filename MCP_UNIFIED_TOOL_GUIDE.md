@@ -1,12 +1,12 @@
 # MCP协议使用指南 / MCP Protocol Usage Guide
 
-## 🚀 概述 / Overview
+## 概述 / Overview
 
 本项目实现了标准的MCP (Model Context Protocol) 协议，基于StreamableHTTP传输和JSON-RPC 2.0消息格式，为AI平台提供统一的业务功能接口。支持Dify、CherryStudio等主流AI平台的无缝集成。
 
 This project implements the standard MCP (Model Context Protocol) based on StreamableHTTP transport and JSON-RPC 2.0 message format, providing unified business functionality interfaces for AI platforms. Supports seamless integration with mainstream AI platforms like Dify and CherryStudio.
 
-## 🔧 MCP协议规范 / MCP Protocol Specification
+##  MCP协议规范 / MCP Protocol Specification
 
 ### 协议信息 / Protocol Information
 - **协议版本 / Protocol Version**: `2025-03-26`
@@ -20,7 +20,7 @@ This project implements the standard MCP (Model Context Protocol) based on Strea
 3. **tools/call** - 调用工具 / Call Tool
 4. **notifications/initialized** - 初始化完成通知 / Initialization Complete Notification
 
-## 🛠️ 可用工具 / Available Tools
+## 可用工具 / Available Tools
 
 ### 1. **get_products** - 产品管理工具
 **功能描述 / Description**: 获取产品信息，支持多条件搜索和分页
@@ -235,7 +235,7 @@ Content-Type: application/json
     "content": [
       {
         "type": "text",
-        "text": "📦 Products Information:\n\n1. iPhone 15 Pro (Electronics) - $999.00 [Stock: 50]\n   📝 Latest iPhone with advanced features\n\n2. Samsung Galaxy S24 (Electronics) - $899.00 [Stock: 30]\n   📝 Flagship Android smartphone\n\n..."
+        "text": "Products Information:\n\n1. iPhone 15 Pro (Electronics) - $999.00 [Stock: 50]\n   Latest iPhone with advanced features\n\n2. Samsung Galaxy S24 (Electronics) - $899.00 [Stock: 30]\n   Flagship Android smartphone\n\n..."
       }
     ]
   }
@@ -270,7 +270,7 @@ GET /mcp/stream/{clientId}
 Accept: text/event-stream
 ```
 
-## 🔄 流式传输 / Streaming Support
+## 流式传输 / Streaming Support
 
 ### Server-Sent Events (SSE)
 **端点 / Endpoint**: `GET /mcp/stream/{clientId}`
@@ -348,7 +348,7 @@ curl -X POST http://localhost:8088/mcp \
   }'
 ```
 
-## 🔧 配置说明 / Configuration
+##  配置说明 / Configuration
 
 ### 服务器配置 / Server Configuration
 - **端口 / Port**: 8088
@@ -357,9 +357,9 @@ curl -X POST http://localhost:8088/mcp \
 - **协议版本 / Protocol Version**: 自动适配客户端版本
 
 ### 客户端兼容性 / Client Compatibility
-- ✅ **Dify**: 完全支持，包括Python HTTP客户端特性
-- ✅ **CherryStudio**: 完全支持，包括JavaScript客户端特性
-- ✅ **其他MCP客户端**: 遵循标准MCP协议，通用兼容
+-  **Dify**: 完全支持，包括Python HTTP客户端特性
+-  **CherryStudio**: 完全支持，包括JavaScript客户端特性
+-  **其他MCP客户端**: 遵循标准MCP协议，通用兼容
 
 ## 🐛 故障排除 / Troubleshooting
 
@@ -405,7 +405,7 @@ curl -X POST http://localhost:8088/mcp \
 - 无状态设计，便于水平扩展
 - 可配置的限流和熔断机制
 
-## 🎯 最佳实践 / Best Practices
+##  最佳实践 / Best Practices
 
 1. **客户端实现 / Client Implementation**
    - 正确处理JSON-RPC 2.0协议
@@ -424,6 +424,6 @@ curl -X POST http://localhost:8088/mcp \
 
 ---
 
-🎉 **恭喜！您现在已经掌握了MCP协议的使用方法。通过这个统一的接口，您可以轻松地将业务功能集成到各种AI平台中！**
+**恭喜！您现在已经掌握了MCP协议的使用方法。通过这个统一的接口，您可以轻松地将业务功能集成到各种AI平台中！**
 
-🎉 **Congratulations! You now have mastered the usage of MCP protocol. Through this unified interface, you can easily integrate business functions into various AI platforms!**
+**Congratulations! You now have mastered the usage of MCP protocol. Through this unified interface, you can easily integrate business functions into various AI platforms!**

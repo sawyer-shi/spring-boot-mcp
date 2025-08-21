@@ -1,6 +1,6 @@
 # 部署和使用指南 / Deployment and Usage Guide
 
-## 🚀 快速部署 / Quick Deployment
+##  快速部署 / Quick Deployment
 
 ### 环境要求 / Environment Requirements
 - **Java**: JDK 17 或更高版本 / JDK 17 or higher
@@ -28,7 +28,7 @@ curl http://localhost:8088/mcp/test
 # 预期响应: {"status": "MCP Server is running", "timestamp": "..."}
 ```
 
-## 🔧 配置选项 / Configuration Options
+##  配置选项 / Configuration Options
 
 ### 端口配置 / Port Configuration
 默认端口: `8088`
@@ -94,7 +94,7 @@ server:
    - **协议**: StreamableHTTP
    - **启用流式传输**: 是
 
-## 📝 使用示例 / Usage Examples
+##  使用示例 / Usage Examples
 
 ### 通过AI平台使用 / Using via AI Platforms
 
@@ -150,7 +150,7 @@ curl -X POST http://localhost:8088/mcp \
   }'
 ```
 
-## 🔍 监控和维护 / Monitoring and Maintenance
+##  监控和维护 / Monitoring and Maintenance
 
 ### 健康检查 / Health Check
 ```bash
@@ -166,9 +166,9 @@ curl http://localhost:8088/h2-console
 
 ### 日志监控 / Log Monitoring
 应用启动后，观察控制台日志：
-- ✅ 绿色信息: 正常操作
-- ⚠️ 黄色警告: 需要注意的情况
-- ❌ 红色错误: 需要立即处理的问题
+-  绿色信息: 正常操作
+-  黄色警告: 需要注意的情况
+-  红色错误: 需要立即处理的问题
 
 ### 数据备份 / Data Backup
 **H2文件数据库备份**:
@@ -239,7 +239,7 @@ spring:
       connection-timeout: 30000
 ```
 
-## 🚀 生产环境部署 / Production Deployment
+##  生产环境部署 / Production Deployment
 
 ### 使用JAR包部署 / Deploy with JAR
 
@@ -315,15 +315,15 @@ URL="http://localhost:8088/mcp/test"
 RESPONSE=$(curl -s -o /dev/null -w "%{http_code}" $URL)
 
 if [ $RESPONSE -eq 200 ]; then
-    echo "✅ MCP Server is healthy"
+    echo " MCP Server is healthy"
     exit 0
 else
-    echo "❌ MCP Server is unhealthy (HTTP $RESPONSE)"
+    echo " MCP Server is unhealthy (HTTP $RESPONSE)"
     exit 1
 fi
 ```
 
-## 🎯 最佳实践 / Best Practices
+## 最佳实践 / Best Practices
 
 1. **安全配置**:
    - 使用HTTPS (生产环境)
@@ -347,9 +347,9 @@ fi
 
 ---
 
-🎉 **部署完成！您的Spring Boot MCP服务器现在已经准备好为AI平台提供服务了！**
+**部署完成！您的Spring Boot MCP服务器现在已经准备好为AI平台提供服务了！**
 
-🎉 **Deployment Complete! Your Spring Boot MCP server is now ready to serve AI platforms!**
+**Deployment Complete! Your Spring Boot MCP server is now ready to serve AI platforms!**
 
 如有问题，请参考故障排除部分或查看应用日志获取更多信息。
 For any issues, please refer to the troubleshooting section or check application logs for more information.

@@ -4,13 +4,13 @@
 
 A Spring Boot 3.x enterprise application providing Product, Customer, Order management and Transaction Reports functionality, with MCP (Model Context Protocol) support for AI platforms.
 
-## 🚀 项目概述 / Project Overview
+## 项目概述 / Project Overview
 
 本项目是一个基于Spring Boot 3.x和JDK 17构建的企业级应用程序，使用H2文件数据库作为数据存储。项目不仅提供了完整的商品、客户、订单管理功能，还实现了标准的MCP协议，可以与Dify、CherryStudio等AI平台无缝集成。
 
 This project is an enterprise-level application built with Spring Boot 3.x and JDK 17, using H2 file database for data storage. It provides complete Product, Customer, Order management functionality and implements standard MCP protocol for seamless integration with AI platforms like Dify and CherryStudio.
 
-## 🛠️ 技术栈 / Technology Stack
+## 技术栈 / Technology Stack
 
 - **框架 / Framework**: Spring Boot 3.2.0
 - **Java版本 / Java Version**: JDK 17
@@ -21,38 +21,38 @@ This project is an enterprise-level application built with Spring Boot 3.x and J
 - **端口 / Port**: 8088
 - **MCP协议 / MCP Protocol**: StreamableHTTP (JSON-RPC 2.0)
 
-## 🎯 核心功能 / Core Features
+## 核心功能 / Core Features
 
 ### 1. 商品管理 / Product Management
-- ✅ 商品查询 (支持多条件搜索) / Product Query (Multi-criteria search support)
-- ✅ 商品创建和更新 / Product Creation and Update
-- ✅ 库存管理 / Inventory Management
-- ✅ 类别管理 / Category Management
+- 商品查询 (支持多条件搜索) / Product Query (Multi-criteria search support)
+- 商品创建和更新 / Product Creation and Update
+- 库存管理 / Inventory Management
+- 类别管理 / Category Management
 
 ### 2. 客户管理 / Customer Management
-- ✅ 客户查询 (支持多条件搜索) / Customer Query (Multi-criteria search support)
-- ✅ 客户创建和更新 / Customer Creation and Update
-- ✅ 客户类型管理 (个人/企业/VIP) / Customer Type Management (Individual/Business/VIP)
-- ✅ 客户状态管理 / Customer Status Management
+-  客户查询 (支持多条件搜索) / Customer Query (Multi-criteria search support)
+-  客户创建和更新 / Customer Creation and Update
+-  客户类型管理 (个人/企业/VIP) / Customer Type Management (Individual/Business/VIP)
+-  客户状态管理 / Customer Status Management
 
 ### 3. 订单管理 / Order Management
-- ✅ 订单查询 (支持多条件搜索) / Order Query (Multi-criteria search support)
-- ✅ 订单创建和更新 / Order Creation and Update
-- ✅ 订单状态管理 / Order Status Management
-- ✅ 支付状态管理 / Payment Status Management
-- ✅ 库存自动扣减 / Automatic Inventory Deduction
+-  订单查询 (支持多条件搜索) / Order Query (Multi-criteria search support)
+-  订单创建和更新 / Order Creation and Update
+-  订单状态管理 / Order Status Management
+-  支付状态管理 / Payment Status Management
+-  库存自动扣减 / Automatic Inventory Deduction
 
 ### 4. 交易统计报表 / Transaction Reports
-- ✅ 综合交易报表 (宽表查询) / Comprehensive Transaction Report (Wide Table Query)
-- ✅ 按类别销售统计 / Sales Statistics by Category
-- ✅ 按客户销售统计 / Sales Statistics by Customer
+-  综合交易报表 (宽表查询) / Comprehensive Transaction Report (Wide Table Query)
+-  按类别销售统计 / Sales Statistics by Category
+-  按客户销售统计 / Sales Statistics by Customer
 
 ### 5. MCP协议支持 / MCP Protocol Support
-- ✅ **StreamableHTTP协议** / StreamableHTTP Protocol: 基于HTTP的MCP实现
-- ✅ **JSON-RPC 2.0** / JSON-RPC 2.0: 标准的消息格式
-- ✅ **多平台兼容** / Multi-platform Compatible: 支持Dify、CherryStudio等
-- ✅ **工具集成** / Tool Integration: 所有业务功能都可作为AI工具使用
-- ✅ **实时流式传输** / Real-time Streaming: 支持SSE流式数据传输
+-  **StreamableHTTP协议** / StreamableHTTP Protocol: 基于HTTP的MCP实现
+-  **JSON-RPC 2.0** / JSON-RPC 2.0: 标准的消息格式
+-  **多平台兼容** / Multi-platform Compatible: 支持Dify、CherryStudio等
+-  **工具集成** / Tool Integration: 所有业务功能都可作为AI工具使用
+-  **实时流式传输** / Real-time Streaming: 支持SSE流式数据传输
 
 ## 🌐 MCP端点 / MCP Endpoints
 
@@ -70,7 +70,7 @@ GET  /mcp/test              # 连接测试 / Connection Test
 3. **get_orders** - 获取订单信息 / Get Order Information
 4. **generate_report** - 生成业务报表 / Generate Business Reports
 
-## 📋 传统REST API接口 / Traditional REST API Endpoints
+##  传统REST API接口 / Traditional REST API Endpoints
 
 ### 商品接口 / Product APIs
 - `GET /api/products` - 商品查询 / Product Query
@@ -90,7 +90,7 @@ GET  /mcp/test              # 连接测试 / Connection Test
 ### 报表接口 / Report APIs
 - `GET /api/reports/transactions` - 交易统计报表 / Transaction Report
 
-## 🚀 快速开始 / Quick Start
+##  快速开始 / Quick Start
 
 ### 前置要求 / Prerequisites
 - **JDK 17** 或更高版本 / JDK 17 or higher
@@ -175,7 +175,7 @@ mvn spring-boot:run
 - orderDate: 订单日期 / Order Date
 - shippingAddress: 收货地址 / Shipping Address
 
-## 🏗️ 项目结构 / Project Structure
+##  项目结构 / Project Structure
 
 ```
 src/main/java/com/example/
@@ -207,7 +207,7 @@ src/main/java/com/example/
     └── TransactionReportService.java      # 报表服务 / Report Service
 ```
 
-## ⚙️ 配置说明 / Configuration
+##  配置说明 / Configuration
 
 ### 数据库配置 / Database Configuration
 项目默认使用H2文件数据库，数据持久化存储在 `./data/testdb.mv.db` 文件中。
@@ -225,7 +225,7 @@ The project uses H2 file database by default, with persistent data stored in `./
 - 消息格式: JSON-RPC 2.0
 - 支持通知和流式传输
 
-## 🔧 API使用示例 / API Usage Examples
+##  API使用示例 / API Usage Examples
 
 ### 1. 商品查询 / Product Query
 ```bash
@@ -287,18 +287,18 @@ curl http://localhost:8088/mcp/test
 
 After application startup, check console logs for detailed runtime information and error messages.
 
-## 🎉 特性亮点 / Feature Highlights
+##  特性亮点 / Feature Highlights
 
-✅ **企业级架构** / Enterprise Architecture - 分层设计，易于维护和扩展
-✅ **数据持久化** / Data Persistence - H2文件数据库，重启后数据不丢失
-✅ **MCP协议支持** / MCP Protocol Support - 与主流AI平台无缝集成
-✅ **多平台兼容** / Multi-platform Compatible - 支持Dify、CherryStudio等
-✅ **实时数据流** / Real-time Streaming - 支持SSE流式数据传输
-✅ **完整的CRUD操作** / Complete CRUD Operations - 支持所有基本数据操作
-✅ **事务管理** / Transaction Management - 确保数据一致性
-✅ **缓存支持** / Caching Support - 提高查询性能
-✅ **数据验证** / Data Validation - 完整的输入验证机制
-✅ **双语支持** / Bilingual Support - 中英文注释和文档
+ **企业级架构** / Enterprise Architecture - 分层设计，易于维护和扩展
+ **数据持久化** / Data Persistence - H2文件数据库，重启后数据不丢失
+ **MCP协议支持** / MCP Protocol Support - 与主流AI平台无缝集成
+ **多平台兼容** / Multi-platform Compatible - 支持Dify、CherryStudio等
+ **实时数据流** / Real-time Streaming - 支持SSE流式数据传输
+ **完整的CRUD操作** / Complete CRUD Operations - 支持所有基本数据操作
+ **事务管理** / Transaction Management - 确保数据一致性
+ **缓存支持** / Caching Support - 提高查询性能
+ **数据验证** / Data Validation - 完整的输入验证机制
+ **双语支持** / Bilingual Support - 中英文注释和文档
 
 ## 📄 许可证 / License
 

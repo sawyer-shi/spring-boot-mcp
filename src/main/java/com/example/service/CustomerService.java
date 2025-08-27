@@ -1,6 +1,8 @@
 package com.example.service;
 
 import com.example.entity.Customer;
+import com.example.entity.Customer.CustomerType;
+import com.example.entity.Customer.CustomerStatus;
 import com.example.repository.CustomerRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.cache.annotation.CacheEvict;
@@ -10,6 +12,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 /**
@@ -91,13 +94,76 @@ public class CustomerService {
             throw new IllegalArgumentException("Customer with email '" + customerDetails.getEmail() + "' already exists");
         }
         
-        // Update customer fields / 更新客户字段
-        customer.setName(customerDetails.getName());
-        customer.setEmail(customerDetails.getEmail());
-        customer.setPhone(customerDetails.getPhone());
-        customer.setAddress(customerDetails.getAddress());
-        customer.setCustomerType(customerDetails.getCustomerType());
-        customer.setStatus(customerDetails.getStatus());
+        // Update customer fields (only non-null values) / 更新客户字段（仅非空值）
+        if (customerDetails.getName() != null) {
+            customer.setName(customerDetails.getName());
+        }
+        if (customerDetails.getEmail() != null) {
+            customer.setEmail(customerDetails.getEmail());
+        }
+        if (customerDetails.getPhone() != null) {
+            customer.setPhone(customerDetails.getPhone());
+        }
+        if (customerDetails.getAddress() != null) {
+            customer.setAddress(customerDetails.getAddress());
+        }
+        if (customerDetails.getCustomerType() != null) {
+            customer.setCustomerType(customerDetails.getCustomerType());
+        }
+        if (customerDetails.getStatus() != null) {
+            customer.setStatus(customerDetails.getStatus());
+        }
+        
+        return customerRepository.save(customer);
+    }
+    
+    /**
+     * Update customer fields from parameters map / 从参数映射更新客户字段
+     * 
+     * @param id customer ID / 客户ID
+     * @param fields map of fields to update / 要更新的字段映射
+     * @return updated customer / 更新的客户
+     * @throws RuntimeException if customer not found / 如果客户未找到
+     */
+    @CacheEvict(value = "customers", key = "#id")
+    public Customer updateCustomerFields(Long id, Map<String, Object> fields) {
+        Customer customer = customerRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Customer not found with id: " + id));
+        
+        // Check if email is being changed and if new email already exists / 检查邮箱是否被更改以及新邮箱是否已存在
+        if (fields.get("email") != null && 
+            !((String) fields.get("email")).equals(customer.getEmail()) &&
+            customerRepository.existsByEmail((String) fields.get("email"))) {
+            throw new IllegalArgumentException("Customer with email '" + fields.get("email") + "' already exists");
+        }
+        
+        // Update only provided fields / 只更新提供的字段
+        if (fields.get("name") != null) {
+            customer.setName((String) fields.get("name"));
+        }
+        if (fields.get("email") != null) {
+            customer.setEmail((String) fields.get("email"));
+        }
+        if (fields.get("phone") != null) {
+            customer.setPhone((String) fields.get("phone"));
+        }
+        if (fields.get("address") != null) {
+            customer.setAddress((String) fields.get("address"));
+        }
+        if (fields.get("customerType") != null) {
+            try {
+                customer.setCustomerType(CustomerType.valueOf(((String) fields.get("customerType")).toUpperCase()));
+            } catch (IllegalArgumentException e) {
+                throw new IllegalArgumentException("Invalid customer type. Valid values: INDIVIDUAL, BUSINESS, VIP");
+            }
+        }
+        if (fields.get("status") != null) {
+            try {
+                customer.setStatus(CustomerStatus.valueOf(((String) fields.get("status")).toUpperCase()));
+            } catch (IllegalArgumentException e) {
+                throw new IllegalArgumentException("Invalid status. Valid values: ACTIVE, INACTIVE, SUSPENDED");
+            }
+        }
         
         return customerRepository.save(customer);
     }
@@ -267,5 +333,65 @@ public class CustomerService {
     @Transactional(readOnly = true)
     public long getCustomerCountByStatus(Customer.CustomerStatus status) {
         return customerRepository.countByStatus(status);
+    }
+    
+    /**
+     * Query customers with dynamic parameters / 使用动态参数查询客户
+     * 
+     * @param queryParams map of query parameters / 查询参数映射
+     * @return list of customers matching criteria / 符合条件的客户列表
+     */
+    @Transactional(readOnly = true)
+    public List<Customer> queryCustomers(Map<String, Object> queryParams) {
+        if (queryParams == null || queryParams.isEmpty()) {
+            return getAllCustomers();
+        }
+        
+        // Build dynamic query based on parameters / 根据参数构建动态查询
+        String name = (String) queryParams.get("name");
+        String email = (String) queryParams.get("email");
+        String phone = (String) queryParams.get("phone");
+        String address = (String) queryParams.get("address");
+        String customerTypeStr = (String) queryParams.get("customerType");
+        String statusStr = (String) queryParams.get("status");
+        Long id = queryParams.get("id") != null ? Long.valueOf(queryParams.get("id").toString()) : null;
+        
+        // Convert enum strings / 转换枚举字符串
+        Customer.CustomerType customerType = null;
+        if (customerTypeStr != null) {
+            try {
+                customerType = Customer.CustomerType.valueOf(customerTypeStr.toUpperCase());
+            } catch (IllegalArgumentException e) {
+                // Invalid enum value, ignore / 无效枚举值，忽略
+            }
+        }
+        
+        Customer.CustomerStatus status = null;
+        if (statusStr != null) {
+            try {
+                status = Customer.CustomerStatus.valueOf(statusStr.toUpperCase());
+            } catch (IllegalArgumentException e) {
+                // Invalid enum value, ignore / 无效枚举值，忽略
+            }
+        }
+        
+        // If ID is provided, return specific customer / 如果提供了ID，返回特定客户
+        if (id != null) {
+            Optional<Customer> customer = getCustomerById(id);
+            return customer.map(List::of).orElse(List.of());
+        }
+        
+        // Use existing search method for complex queries / 使用现有搜索方法进行复杂查询
+        if (name != null || email != null || customerType != null || status != null) {
+            return searchCustomers(name, email, customerType, status);
+        }
+        
+        // Handle individual field queries / 处理单个字段查询
+        if (phone != null) {
+            return getCustomersByPhone(phone);
+        }
+        
+        // Return all if no specific criteria / 如果没有特定条件则返回全部
+        return getAllCustomers();
     }
 }

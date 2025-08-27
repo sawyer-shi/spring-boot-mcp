@@ -1,25 +1,23 @@
 package com.example.config;
 
 import com.example.entity.Customer;
+import com.example.entity.Product;
 import com.example.entity.Order;
 import com.example.entity.OrderItem;
-import com.example.entity.Product;
 import com.example.service.CustomerService;
-import com.example.service.OrderService;
 import com.example.service.ProductService;
+import com.example.service.OrderService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
-import java.time.LocalDateTime;
-import java.util.Arrays;
 
 /**
  * Data Initializer / 数据初始化器
  * 
- * Initializes sample data for testing the application.
- * 初始化示例数据用于测试应用程序。
+ * Initializes sample data when the application starts (only if database is empty).
+ * 应用启动时初始化示例数据（仅当数据库为空时）。
  * 
  * @author Spring Boot MCP
  * @version 1.0.0
@@ -27,190 +25,103 @@ import java.util.Arrays;
 @Component
 public class DataInitializer implements CommandLineRunner {
     
-    private final ProductService productService;
     private final CustomerService customerService;
+    private final ProductService productService;
     private final OrderService orderService;
     
     @Autowired
-    public DataInitializer(ProductService productService, 
-                          CustomerService customerService,
+    public DataInitializer(CustomerService customerService, 
+                          ProductService productService, 
                           OrderService orderService) {
-        this.productService = productService;
         this.customerService = customerService;
+        this.productService = productService;
         this.orderService = orderService;
     }
     
     @Override
     public void run(String... args) throws Exception {
-        initializeData();
-    }
-    
-    /**
-     * Initialize sample data / 初始化示例数据
-     */
-    private void initializeData() {
-        try {
+        // Check if data already exists / 检查数据是否已存在
+        if (customerService.getAllCustomers().isEmpty()) {
+            System.out.println("===========================================");
             System.out.println("Initializing sample data...");
-            
-            // Create sample products / 创建示例商品
-            createSampleProducts();
+            System.out.println("正在初始化示例数据...");
             
             // Create sample customers / 创建示例客户
-            createSampleCustomers();
+            Customer customer1 = new Customer("张三", "zhangsan@example.com", "13800138001", "北京市朝阳区");
+            customer1.setCustomerType(Customer.CustomerType.INDIVIDUAL);
+            customer1.setStatus(Customer.CustomerStatus.ACTIVE);
+            customer1 = customerService.createCustomer(customer1);
+            
+            Customer customer2 = new Customer("李四科技有限公司", "lisi@company.com", "13800138002", "上海市浦东新区");
+            customer2.setCustomerType(Customer.CustomerType.BUSINESS);
+            customer2.setStatus(Customer.CustomerStatus.ACTIVE);
+            customer2 = customerService.createCustomer(customer2);
+            
+            Customer customer3 = new Customer("王五", "wangwu@vip.com", "13800138003", "深圳市南山区");
+            customer3.setCustomerType(Customer.CustomerType.VIP);
+            customer3.setStatus(Customer.CustomerStatus.ACTIVE);
+            customer3 = customerService.createCustomer(customer3);
+            
+            // Create sample products / 创建示例商品
+            Product product1 = new Product("iPhone 15 Pro", "最新款苹果手机", new BigDecimal("8999.00"), 50, "电子产品");
+            product1.setStatus(Product.ProductStatus.ACTIVE);
+            product1 = productService.createProduct(product1);
+            
+            Product product2 = new Product("MacBook Air M3", "轻薄笔记本电脑", new BigDecimal("9999.00"), 30, "电子产品");
+            product2.setStatus(Product.ProductStatus.ACTIVE);
+            product2 = productService.createProduct(product2);
+            
+            Product product3 = new Product("AirPods Pro 2", "主动降噪无线耳机", new BigDecimal("1899.00"), 100, "电子产品");
+            product3.setStatus(Product.ProductStatus.ACTIVE);
+            product3 = productService.createProduct(product3);
+            
+            Product product4 = new Product("iPad Pro 12.9", "专业平板电脑", new BigDecimal("7999.00"), 20, "电子产品");
+            product4.setStatus(Product.ProductStatus.ACTIVE);
+            product4 = productService.createProduct(product4);
             
             // Create sample orders / 创建示例订单
-            createSampleOrders();
-            
-            System.out.println("Sample data initialization completed!");
-            
-        } catch (Exception e) {
-            System.err.println("Error during data initialization: " + e.getMessage());
-        }
-    }
-    
-    /**
-     * Create sample products / 创建示例商品
-     */
-    private void createSampleProducts() {
-        Product[] products = {
-            new Product("iPhone 15 Pro", "Latest Apple smartphone with advanced features", 
-                       new BigDecimal("999.99"), 50, "Electronics"),
-            new Product("Samsung Galaxy S24", "High-end Android smartphone", 
-                       new BigDecimal("899.99"), 30, "Electronics"),
-            new Product("MacBook Air M3", "Lightweight laptop with M3 chip", 
-                       new BigDecimal("1299.99"), 25, "Computers"),
-            new Product("Dell XPS 13", "Premium Windows laptop", 
-                       new BigDecimal("1199.99"), 20, "Computers"),
-            new Product("Sony WH-1000XM5", "Noise-canceling wireless headphones", 
-                       new BigDecimal("399.99"), 100, "Audio"),
-            new Product("AirPods Pro", "Apple wireless earbuds with ANC", 
-                       new BigDecimal("249.99"), 75, "Audio"),
-            new Product("Nike Air Max", "Comfortable running shoes", 
-                       new BigDecimal("129.99"), 200, "Footwear"),
-            new Product("Adidas Ultraboost", "High-performance running shoes", 
-                       new BigDecimal("149.99"), 150, "Footwear"),
-            new Product("The Great Gatsby", "Classic American novel", 
-                       new BigDecimal("12.99"), 500, "Books"),
-            new Product("Python Programming Guide", "Comprehensive Python tutorial", 
-                       new BigDecimal("39.99"), 80, "Books")
-        };
-        
-        for (Product product : products) {
-            try {
-                productService.createProduct(product);
-            } catch (Exception e) {
-                System.out.println("Product already exists: " + product.getName());
-            }
-        }
-    }
-    
-    /**
-     * Create sample customers / 创建示例客户
-     */
-    private void createSampleCustomers() {
-        Customer[] customers = {
-            new Customer("John Smith", "john.smith@email.com", "+1-555-0101", "123 Main St, New York, NY"),
-            new Customer("Jane Doe", "jane.doe@email.com", "+1-555-0102", "456 Oak Ave, Los Angeles, CA"),
-            new Customer("Bob Johnson", "bob.johnson@email.com", "+1-555-0103", "789 Pine St, Chicago, IL"),
-            new Customer("Alice Brown", "alice.brown@email.com", "+1-555-0104", "321 Elm St, Houston, TX"),
-            new Customer("Charlie Wilson", "charlie.wilson@email.com", "+1-555-0105", "654 Maple Ave, Phoenix, AZ")
-        };
-        
-        // Set customer types / 设置客户类型
-        customers[0].setCustomerType(Customer.CustomerType.VIP);
-        customers[1].setCustomerType(Customer.CustomerType.BUSINESS);
-        customers[2].setCustomerType(Customer.CustomerType.INDIVIDUAL);
-        customers[3].setCustomerType(Customer.CustomerType.VIP);
-        customers[4].setCustomerType(Customer.CustomerType.INDIVIDUAL);
-        
-        for (Customer customer : customers) {
-            try {
-                customerService.createCustomer(customer);
-            } catch (Exception e) {
-                System.out.println("Customer already exists: " + customer.getEmail());
-            }
-        }
-    }
-    
-    /**
-     * Create sample orders / 创建示例订单
-     */
-    private void createSampleOrders() {
-        try {
-            // Get some products and customers for orders / 获取一些商品和客户用于订单
-            var products = productService.getAllProducts();
-            var customers = customerService.getAllCustomers();
-            
-            if (products.isEmpty() || customers.isEmpty()) {
-                System.out.println("No products or customers available for creating orders");
-                return;
-            }
-            
-            // Create order 1 / 创建订单1
-            Order order1 = new Order();
-            order1.setOrderNumber("ORD001_SAMPLE");
-            order1.setCustomer(customers.get(0));
-            order1.setShippingAddress("123 Main St, New York, NY");
-            order1.setStatus(Order.OrderStatus.DELIVERED);
-            order1.setPaymentStatus(Order.PaymentStatus.PAID);
-            order1.setOrderDate(LocalDateTime.now().minusDays(5));
+            Order order1 = new Order(customer1, "北京市朝阳区建国路1号");
+            order1.setNotes("请在工作日送货");
             
             OrderItem item1 = new OrderItem();
-            item1.setProduct(products.get(0)); // iPhone 15 Pro
+            item1.setProduct(product1);
             item1.setQuantity(1);
-            item1.setUnitPrice(products.get(0).getPrice());
+            item1.setUnitPrice(product1.getPrice());
+            order1.addOrderItem(item1);
             
             OrderItem item2 = new OrderItem();
-            item2.setProduct(products.get(4)); // Sony headphones
-            item2.setQuantity(1);
-            item2.setUnitPrice(products.get(4).getPrice());
+            item2.setProduct(product3);
+            item2.setQuantity(2);
+            item2.setUnitPrice(product3.getPrice());
+            order1.addOrderItem(item2);
             
-            order1.setOrderItems(Arrays.asList(item1, item2));
+            order1 = orderService.createOrder(order1);
             
-            // Create order 2 / 创建订单2
-            Order order2 = new Order();
-            order2.setOrderNumber("ORD002_SAMPLE");
-            order2.setCustomer(customers.get(1));
-            order2.setShippingAddress("456 Oak Ave, Los Angeles, CA");
-            order2.setStatus(Order.OrderStatus.PROCESSING);
-            order2.setPaymentStatus(Order.PaymentStatus.PAID);
-            order2.setOrderDate(LocalDateTime.now().minusDays(2));
+            Order order2 = new Order(customer2, "上海市浦东新区张江高科技园区");
+            order2.setNotes("批量采购，请提供发票");
             
             OrderItem item3 = new OrderItem();
-            item3.setProduct(products.get(2)); // MacBook Air
-            item3.setQuantity(1);
-            item3.setUnitPrice(products.get(2).getPrice());
+            item3.setProduct(product2);
+            item3.setQuantity(5);
+            item3.setUnitPrice(product2.getPrice());
+            order2.addOrderItem(item3);
             
-            order2.setOrderItems(Arrays.asList(item3));
+            order2 = orderService.createOrder(order2);
             
-            // Create order 3 / 创建订单3
-            Order order3 = new Order();
-            order3.setOrderNumber("ORD003_SAMPLE");
-            order3.setCustomer(customers.get(2));
-            order3.setShippingAddress("789 Pine St, Chicago, IL");
-            order3.setStatus(Order.OrderStatus.PENDING);
-            order3.setPaymentStatus(Order.PaymentStatus.PENDING);
-            order3.setOrderDate(LocalDateTime.now().minusHours(6));
-            
-            OrderItem item4 = new OrderItem();
-            item4.setProduct(products.get(6)); // Nike shoes
-            item4.setQuantity(2);
-            item4.setUnitPrice(products.get(6).getPrice());
-            
-            OrderItem item5 = new OrderItem();
-            item5.setProduct(products.get(8)); // Book
-            item5.setQuantity(3);
-            item5.setUnitPrice(products.get(8).getPrice());
-            
-            order3.setOrderItems(Arrays.asList(item4, item5));
-            
-            // Save orders / 保存订单
-            orderService.createOrder(order1);
-            orderService.createOrder(order2);
-            orderService.createOrder(order3);
-            
-        } catch (Exception e) {
-            System.err.println("Error creating sample orders: " + e.getMessage());
+            System.out.println("Sample data initialized successfully!");
+            System.out.println("示例数据初始化成功！");
+            System.out.println("- Customers: " + customerService.getAllCustomers().size());
+            System.out.println("- Products: " + productService.getAllProducts().size());
+            System.out.println("- Orders: " + orderService.getAllOrders().size());
+            System.out.println("===========================================");
+        } else {
+            System.out.println("===========================================");
+            System.out.println("Data already exists, skipping initialization");
+            System.out.println("数据已存在，跳过初始化");
+            System.out.println("- Customers: " + customerService.getAllCustomers().size());
+            System.out.println("- Products: " + productService.getAllProducts().size());
+            System.out.println("- Orders: " + orderService.getAllOrders().size());
+            System.out.println("===========================================");
         }
     }
 }

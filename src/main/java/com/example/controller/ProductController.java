@@ -1,5 +1,6 @@
 package com.example.controller;
 
+import com.example.annotation.RequireAuth;
 import com.example.entity.Product;
 import com.example.service.ProductService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -21,9 +22,13 @@ import java.util.Optional;
  * Provides 3 endpoints: Query, Create, Update
  * 提供3个端点：查询、创建、更新
  * 
+ * @RequireAuth Applied to secure all product operations
+ * @RequireAuth 应用于保护所有商品操作
+ * 
  * @author Spring Boot MCP
  * @version 1.0.0
  */
+@RequireAuth("Product Management Access")
 @RestController
 @RequestMapping("/api/products")
 @CrossOrigin(origins = "*")

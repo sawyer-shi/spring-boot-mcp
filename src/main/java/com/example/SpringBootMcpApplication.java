@@ -3,6 +3,7 @@ package com.example;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.cache.annotation.EnableCaching;
+import org.springframework.transaction.annotation.EnableTransactionManagement;
 
 /**
  * Spring Boot MCP Application Main Class / Spring Boot MCP 应用主启动类
@@ -23,6 +24,7 @@ import org.springframework.cache.annotation.EnableCaching;
  */
 @SpringBootApplication
 @EnableCaching  // Enable caching support / 启用缓存支持
+@EnableTransactionManagement  // Enable transaction management / 启用事务管理
 public class SpringBootMcpApplication {
 
     /**

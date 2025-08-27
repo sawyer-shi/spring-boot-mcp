@@ -1,6 +1,7 @@
 package com.example.service;
 
 import com.example.entity.Product;
+import com.example.entity.Product.ProductStatus;
 import com.example.repository.ProductRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.cache.annotation.CacheEvict;
@@ -10,6 +11,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 /**
@@ -84,13 +86,73 @@ public class ProductService {
         Product product = productRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Product not found with id: " + id));
         
-        // Update product fields / 更新商品字段
-        product.setName(productDetails.getName());
-        product.setDescription(productDetails.getDescription());
-        product.setPrice(productDetails.getPrice());
-        product.setStockQuantity(productDetails.getStockQuantity());
-        product.setCategory(productDetails.getCategory());
-        product.setStatus(productDetails.getStatus());
+        // Update product fields (only non-null values) / 更新商品字段（仅非空值）
+        if (productDetails.getName() != null) {
+            product.setName(productDetails.getName());
+        }
+        if (productDetails.getDescription() != null) {
+            product.setDescription(productDetails.getDescription());
+        }
+        if (productDetails.getPrice() != null) {
+            product.setPrice(productDetails.getPrice());
+        }
+        if (productDetails.getStockQuantity() != null) {
+            product.setStockQuantity(productDetails.getStockQuantity());
+        }
+        if (productDetails.getCategory() != null) {
+            product.setCategory(productDetails.getCategory());
+        }
+        if (productDetails.getStatus() != null) {
+            product.setStatus(productDetails.getStatus());
+        }
+        
+        return productRepository.save(product);
+    }
+    
+    /**
+     * Update product fields from parameters map / 从参数映射更新商品字段
+     * 
+     * @param id product ID / 商品ID
+     * @param fields map of fields to update / 要更新的字段映射
+     * @return updated product / 更新的商品
+     * @throws RuntimeException if product not found / 如果商品未找到
+     */
+    @CacheEvict(value = "products", key = "#id")
+    public Product updateProductFields(Long id, Map<String, Object> fields) {
+        Product product = productRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Product not found with id: " + id));
+        
+        // Update only provided fields / 只更新提供的字段
+        if (fields.get("name") != null) {
+            product.setName((String) fields.get("name"));
+        }
+        if (fields.get("description") != null) {
+            product.setDescription((String) fields.get("description"));
+        }
+        if (fields.get("price") != null) {
+            try {
+                product.setPrice(new java.math.BigDecimal((String) fields.get("price")));
+            } catch (NumberFormatException e) {
+                throw new IllegalArgumentException("Invalid price format: " + fields.get("price"));
+            }
+        }
+        if (fields.get("stockQuantity") != null) {
+            try {
+                product.setStockQuantity(Integer.valueOf((String) fields.get("stockQuantity")));
+            } catch (NumberFormatException e) {
+                throw new IllegalArgumentException("Invalid stock quantity format: " + fields.get("stockQuantity"));
+            }
+        }
+        if (fields.get("category") != null) {
+            product.setCategory((String) fields.get("category"));
+        }
+        if (fields.get("status") != null) {
+            try {
+                product.setStatus(ProductStatus.valueOf(((String) fields.get("status")).toUpperCase()));
+            } catch (IllegalArgumentException e) {
+                throw new IllegalArgumentException("Invalid status. Valid values: ACTIVE, INACTIVE, DISCONTINUED");
+            }
+        }
         
         return productRepository.save(product);
     }
@@ -214,5 +276,83 @@ public class ProductService {
     @Transactional(readOnly = true)
     public long getProductCountByStatus(Product.ProductStatus status) {
         return productRepository.countByStatus(status);
+    }
+    
+    /**
+     * Query products with dynamic parameters / 使用动态参数查询商品
+     * 
+     * @param queryParams map of query parameters / 查询参数映射
+     * @return list of products matching criteria / 符合条件的商品列表
+     */
+    @Transactional(readOnly = true)
+    public List<Product> queryProducts(Map<String, Object> queryParams) {
+        if (queryParams == null || queryParams.isEmpty()) {
+            return getAllProducts();
+        }
+        
+        // Extract parameters / 提取参数
+        Long id = queryParams.get("id") != null ? Long.valueOf(queryParams.get("id").toString()) : null;
+        String name = (String) queryParams.get("name");
+        String description = (String) queryParams.get("description");
+        String category = (String) queryParams.get("category");
+        String statusStr = (String) queryParams.get("status");
+        String priceStr = (String) queryParams.get("price");
+        String minPriceStr = (String) queryParams.get("minPrice");
+        String maxPriceStr = (String) queryParams.get("maxPrice");
+        String stockQuantityStr = (String) queryParams.get("stockQuantity");
+        String maxStockStr = (String) queryParams.get("maxStock");
+        
+        // Convert enum strings / 转换枚举字符串
+        Product.ProductStatus status = null;
+        if (statusStr != null) {
+            try {
+                status = Product.ProductStatus.valueOf(statusStr.toUpperCase());
+            } catch (IllegalArgumentException e) {
+                // Invalid enum value, ignore / 无效枚举值，忽略
+            }
+        }
+        
+        // If ID is provided, return specific product / 如果提供了ID，返回特定商品
+        if (id != null) {
+            Optional<Product> product = getProductById(id);
+            return product.map(List::of).orElse(List.of());
+        }
+        
+        // Handle price range queries / 处理价格范围查询
+        if (minPriceStr != null && maxPriceStr != null) {
+            try {
+                BigDecimal minPrice = new BigDecimal(minPriceStr);
+                BigDecimal maxPrice = new BigDecimal(maxPriceStr);
+                return getProductsByPriceRange(minPrice, maxPrice);
+            } catch (NumberFormatException e) {
+                // Invalid price format, ignore / 无效价格格式，忽略
+            }
+        }
+        
+        // Handle low stock query / 处理低库存查询
+        if (maxStockStr != null) {
+            try {
+                Integer maxStock = Integer.valueOf(maxStockStr);
+                return getLowStockProducts(maxStock);
+            } catch (NumberFormatException e) {
+                // Invalid stock format, ignore / 无效库存格式，忽略
+            }
+        }
+        
+        // Handle individual field queries / 处理单个字段查询
+        if (name != null) {
+            return searchProductsByName(name);
+        }
+        
+        if (category != null) {
+            return getProductsByCategory(category);
+        }
+        
+        if (status != null) {
+            return getProductsByStatus(status);
+        }
+        
+        // Return all if no specific criteria / 如果没有特定条件则返回全部
+        return getAllProducts();
     }
 }

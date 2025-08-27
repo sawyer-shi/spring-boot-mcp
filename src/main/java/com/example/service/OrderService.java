@@ -2,6 +2,8 @@ package com.example.service;
 
 import com.example.entity.Customer;
 import com.example.entity.Order;
+import com.example.entity.Order.OrderStatus;
+import com.example.entity.Order.PaymentStatus;
 import com.example.entity.OrderItem;
 import com.example.entity.Product;
 import com.example.repository.OrderRepository;
@@ -14,6 +16,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 /**
@@ -122,11 +125,68 @@ public class OrderService {
         Order order = orderRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Order not found with id: " + id));
         
-        // Update order fields / 更新订单字段
-        order.setStatus(orderDetails.getStatus());
-        order.setPaymentStatus(orderDetails.getPaymentStatus());
-        order.setShippingAddress(orderDetails.getShippingAddress());
-        order.setNotes(orderDetails.getNotes());
+        // Update order fields (only non-null values) / 更新订单字段（仅非空值）
+        if (orderDetails.getStatus() != null) {
+            order.setStatus(orderDetails.getStatus());
+        }
+        if (orderDetails.getPaymentStatus() != null) {
+            order.setPaymentStatus(orderDetails.getPaymentStatus());
+        }
+        if (orderDetails.getShippingAddress() != null) {
+            order.setShippingAddress(orderDetails.getShippingAddress());
+        }
+        if (orderDetails.getNotes() != null) {
+            order.setNotes(orderDetails.getNotes());
+        }
+        
+        return orderRepository.save(order);
+    }
+    
+    /**
+     * Update order fields from parameters map / 从参数映射更新订单字段
+     * 
+     * @param id order ID / 订单ID
+     * @param fields map of fields to update / 要更新的字段映射
+     * @return updated order / 更新的订单
+     * @throws RuntimeException if order not found / 如果订单未找到
+     */
+    @CacheEvict(value = "orders", key = "#id")
+    public Order updateOrderFields(Long id, Map<String, Object> fields) {
+        Order order = orderRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Order not found with id: " + id));
+        
+        // Update only provided fields / 只更新提供的字段
+        if (fields.get("status") != null) {
+            try {
+                OrderStatus newStatus = OrderStatus.valueOf(((String) fields.get("status")).toUpperCase());
+                
+                // If cancelling order, restore stock / 如果取消订单，恢复库存
+                if (newStatus == OrderStatus.CANCELLED && order.getStatus() != OrderStatus.CANCELLED) {
+                    for (OrderItem item : order.getOrderItems()) {
+                        Product product = item.getProduct();
+                        product.setStockQuantity(product.getStockQuantity() + item.getQuantity());
+                        productService.updateProductStock(product.getId(), product.getStockQuantity());
+                    }
+                }
+                
+                order.setStatus(newStatus);
+            } catch (IllegalArgumentException e) {
+                throw new IllegalArgumentException("Invalid status. Valid values: PENDING, CONFIRMED, PROCESSING, SHIPPED, DELIVERED, CANCELLED");
+            }
+        }
+        if (fields.get("paymentStatus") != null) {
+            try {
+                order.setPaymentStatus(PaymentStatus.valueOf(((String) fields.get("paymentStatus")).toUpperCase()));
+            } catch (IllegalArgumentException e) {
+                throw new IllegalArgumentException("Invalid payment status. Valid values: PENDING, PAID, FAILED, REFUNDED");
+            }
+        }
+        if (fields.get("shippingAddress") != null) {
+            order.setShippingAddress((String) fields.get("shippingAddress"));
+        }
+        if (fields.get("notes") != null) {
+            order.setNotes((String) fields.get("notes"));
+        }
         
         return orderRepository.save(order);
     }
@@ -314,5 +374,99 @@ public class OrderService {
     @Transactional(readOnly = true)
     public long getOrderCountByStatus(Order.OrderStatus status) {
         return orderRepository.countByStatus(status);
+    }
+    
+    /**
+     * Query orders with dynamic parameters / 使用动态参数查询订单
+     * 
+     * @param queryParams map of query parameters / 查询参数映射
+     * @return list of orders matching criteria / 符合条件的订单列表
+     */
+    @Transactional(readOnly = true)
+    public List<Order> queryOrders(Map<String, Object> queryParams) {
+        if (queryParams == null || queryParams.isEmpty()) {
+            return getAllOrders();
+        }
+        
+        // Extract parameters / 提取参数
+        Long id = queryParams.get("id") != null ? Long.valueOf(queryParams.get("id").toString()) : null;
+        String orderNumber = (String) queryParams.get("orderNumber");
+        Long customerId = queryParams.get("customerId") != null ? Long.valueOf(queryParams.get("customerId").toString()) : null;
+        String statusStr = (String) queryParams.get("status");
+        String paymentStatusStr = (String) queryParams.get("paymentStatus");
+        String shippingAddress = (String) queryParams.get("shippingAddress");
+        String notes = (String) queryParams.get("notes");
+        String totalAmountStr = (String) queryParams.get("totalAmount");
+        String startDateStr = (String) queryParams.get("startDate");
+        String endDateStr = (String) queryParams.get("endDate");
+        
+        // Convert enum strings / 转换枚举字符串
+        Order.OrderStatus status = null;
+        if (statusStr != null) {
+            try {
+                status = Order.OrderStatus.valueOf(statusStr.toUpperCase());
+            } catch (IllegalArgumentException e) {
+                // Invalid enum value, ignore / 无效枚举值，忽略
+            }
+        }
+        
+        Order.PaymentStatus paymentStatus = null;
+        if (paymentStatusStr != null) {
+            try {
+                paymentStatus = Order.PaymentStatus.valueOf(paymentStatusStr.toUpperCase());
+            } catch (IllegalArgumentException e) {
+                // Invalid enum value, ignore / 无效枚举值，忽略
+            }
+        }
+        
+        // Parse date range / 解析日期范围
+        LocalDateTime startDate = null;
+        LocalDateTime endDate = null;
+        if (startDateStr != null && endDateStr != null) {
+            try {
+                startDate = LocalDateTime.parse(startDateStr);
+                endDate = LocalDateTime.parse(endDateStr);
+            } catch (Exception e) {
+                // Invalid date format, ignore / 无效日期格式，忽略
+            }
+        }
+        
+        // If ID is provided, return specific order / 如果提供了ID，返回特定订单
+        if (id != null) {
+            Optional<Order> order = getOrderById(id);
+            return order.map(List::of).orElse(List.of());
+        }
+        
+        // Handle order number query / 处理订单编号查询
+        if (orderNumber != null) {
+            Optional<Order> order = getOrderByOrderNumber(orderNumber);
+            return order.map(List::of).orElse(List.of());
+        }
+        
+        // Use existing search method for complex queries / 使用现有搜索方法进行复杂查询
+        if (customerId != null || status != null || paymentStatus != null || 
+            (startDate != null && endDate != null)) {
+            return searchOrders(customerId, status, paymentStatus, startDate, endDate);
+        }
+        
+        // Handle individual field queries / 处理单个字段查询
+        if (customerId != null) {
+            return getOrdersByCustomerId(customerId);
+        }
+        
+        if (status != null) {
+            return getOrdersByStatus(status);
+        }
+        
+        if (paymentStatus != null) {
+            return getOrdersByPaymentStatus(paymentStatus);
+        }
+        
+        if (startDate != null && endDate != null) {
+            return getOrdersByDateRange(startDate, endDate);
+        }
+        
+        // Return all if no specific criteria / 如果没有特定条件则返回全部
+        return getAllOrders();
     }
 }

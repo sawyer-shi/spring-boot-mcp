@@ -12,7 +12,13 @@ spring:
     url: jdbc:h2:file:./data/testdb;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
     driver-class-name: org.h2.Driver
     username: sa
-    password: 
+    password:
+    hikari:
+      connection-timeout: 20000  # Connection timeout / 连接超时
+      maximum-pool-size: 10  # Maximum pool size / 最大连接池大小
+      minimum-idle: 5  # Minimum idle connections / 最小空闲连接
+      idle-timeout: 300000  # Idle timeout / 空闲超时
+      auto-commit: true  # Enable auto-commit / 启用自动提交 
   
   # H2 Console Configuration / H2 控制台配置
   h2:
@@ -26,11 +32,16 @@ spring:
   jpa:
     database-platform: org.hibernate.dialect.H2Dialect
     hibernate:
-      ddl-auto: create-drop  # Recreate tables on startup / 启动时重新创建表
+      ddl-auto: update  # Update tables without dropping data / 更新表结构但不删除数据
     show-sql: true  # Show SQL queries in console / 在控制台显示SQL查询
     properties:
       hibernate:
         format_sql: true  # Format SQL output / 格式化SQL输出
+        
+  # Transaction Configuration / 事务配置
+  transaction:
+    default-timeout: 30s  # Default transaction timeout / 默认事务超时时间
+    rollback-on: RuntimeException  # Rollback on runtime exceptions / 运行时异常回滚
         
   # Cache Configuration / 缓存配置
   cache:
@@ -51,6 +62,12 @@ logging:
     org.springframework.web: INFO
     org.hibernate.SQL: DEBUG
     org.hibernate.type.descriptor.sql.BasicBinder: TRACE
+
+# Authentication Configuration / 鉴权配置
+app:
+  auth:
+    enabled: true  # Enable/Disable authentication / 启用/禁用鉴权
+    api-key: "your-secret-api-key-2025"  # Fixed API key for authentication / 用于鉴权的固定API密钥
 
 # Management endpoints / 管理端点
 management:

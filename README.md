@@ -54,21 +54,36 @@ This project is an enterprise-level application built with Spring Boot 3.x and J
 -  **工具集成** / Tool Integration: 所有业务功能都可作为AI工具使用
 -  **实时流式传输** / Real-time Streaming: 支持SSE流式数据传输
 
+### 6. API鉴权系统 / API Authentication System
+-  **基于AOP的切面鉴权** / AOP-based Aspect Authentication: 使用Spring AOP实现无侵入式鉴权
+-  **固定API密钥** / Fixed API Key: 通过配置文件管理API密钥
+-  **多种鉴权方式** / Multiple Auth Methods: 支持Header和查询参数两种方式
+-  **灵活控制** / Flexible Control: 可通过配置启用/禁用鉴权功能
+-  **详细错误提示** / Detailed Error Messages: 提供清晰的鉴权失败原因和使用说明
+
 ## 🌐 MCP端点 / MCP Endpoints
 
 ### MCP协议端点 / MCP Protocol Endpoints
 ```
-GET  /mcp                    # MCP服务器发现 / Server Discovery
-POST /mcp                    # MCP协议消息处理 / Protocol Message Handling
+GET  /mcp                    # MCP服务器发现 / MCP Server Discovery
+POST /mcp                    # MCP协议消息处理 / MCP Protocol Message Handling
+GET  /mcp/health             # 健康检查 / Health Check
 GET  /mcp/stream/{clientId}  # SSE流式传输 / SSE Streaming
-GET  /mcp/test              # 连接测试 / Connection Test
 ```
 
 ### 可用MCP工具 / Available MCP Tools
-1. **get_products** - 获取产品信息 / Get Product Information
-2. **get_customers** - 获取客户信息 / Get Customer Information  
-3. **get_orders** - 获取订单信息 / Get Order Information
-4. **generate_report** - 生成业务报表 / Generate Business Reports
+
+#### 可用工具 / Available Tools (通过 /mcp 端点)
+1. **query_products** - 查询产品信息 / Query Product Information
+2. **create_product** - 创建新产品 / Create New Product
+3. **update_product** - 更新产品信息 / Update Product Information
+4. **query_customers** - 查询客户信息 / Query Customer Information
+5. **create_customer** - 创建新客户 / Create New Customer
+6. **update_customer** - 更新客户信息 / Update Customer Information
+7. **query_orders** - 查询订单信息 / Query Order Information
+8. **create_order** - 创建新订单 / Create New Order
+9. **update_order** - 更新订单信息 / Update Order Information
+10. **generate_report** - 生成业务报表 / Generate Business Reports
 
 ##  传统REST API接口 / Traditional REST API Endpoints
 
@@ -180,6 +195,10 @@ mvn spring-boot:run
 ```
 src/main/java/com/example/
 ├── SpringBootMcpApplication.java          # 主启动类 / Main Application Class
+├── annotation/                            # 注解包 / Annotation Package
+│   └── RequireAuth.java                   # 鉴权注解 / Authentication Annotation
+├── aspect/                                # 切面包 / Aspect Package  
+│   └── AuthenticationAspect.java          # 鉴权切面 / Authentication Aspect
 ├── config/
 │   └── DataInitializer.java               # 数据初始化器 / Data Initializer
 ├── controller/                            # 控制器层 / Controller Layer
@@ -187,7 +206,7 @@ src/main/java/com/example/
 │   ├── CustomerController.java            # 客户控制器 / Customer Controller
 │   ├── OrderController.java               # 订单控制器 / Order Controller
 │   ├── TransactionReportController.java   # 报表控制器 / Report Controller
-│   └── UniversalMcpController.java        # MCP控制器 / MCP Controller
+│   └── StreamableMcpController.java       # MCP控制器 / MCP Controller
 ├── dto/                                   # 数据传输对象 / Data Transfer Objects
 │   └── TransactionReportDto.java          # 交易报表DTO / Transaction Report DTO
 ├── entity/                                # 实体类 / Entity Classes
@@ -219,30 +238,145 @@ The project uses H2 file database by default, with persistent data stored in `./
 - 端口: `8088`
 - 支持跨域访问 / CORS enabled
 
+### API鉴权配置 / API Authentication Configuration
+```yaml
+app:
+  auth:
+    enabled: true  # 启用/禁用鉴权 / Enable/Disable authentication
+    api-key: "your-secret-api-key-2025"  # 固定API密钥 / Fixed API key
+```
+
+**鉴权方式 / Authentication Methods:**
+1. **标准Authorization请求头 (推荐) / Standard Authorization Header (Recommended)**: `Authorization: Bearer your-secret-api-key-2025`
+2. **直接Authorization请求头 / Direct Authorization Header**: `Authorization: your-secret-api-key-2025`
+3. **查询参数方式1 / Query Parameter Method 1**: `?apiKey=your-secret-api-key-2025`  
+4. **查询参数方式2 / Query Parameter Method 2**: `?api_key=your-secret-api-key-2025`
+
 ### MCP协议配置 / MCP Protocol Configuration
 - 协议版本: `2025-03-26`
 - 传输方式: StreamableHTTP
 - 消息格式: JSON-RPC 2.0
 - 支持通知和流式传输
 
+## 🔐 API鉴权系统详解 / API Authentication System Details
+
+### 系统架构 / System Architecture
+本项目采用基于Spring AOP的切面编程技术实现API鉴权，具有以下特点：
+
+This project uses Spring AOP aspect-oriented programming to implement API authentication with the following features:
+
+- **无侵入式设计** / Non-intrusive Design: 通过注解方式实现，不影响业务代码
+- **灵活配置** / Flexible Configuration: 支持全局启用/禁用鉴权功能
+- **多种鉴权方式** / Multiple Auth Methods: 支持标准Authorization请求头和查询参数多种方式
+- **详细错误信息** / Detailed Error Messages: 提供清晰的鉴权失败原因
+
+### 核心组件 / Core Components
+
+#### 1. @RequireAuth 注解 / @RequireAuth Annotation
+```java
+@RequireAuth("API Description")  // 方法级鉴权 / Method-level auth
+@RequireAuth                     // 类级鉴权 / Class-level auth
+```
+
+#### 2. AuthenticationAspect 切面类 / AuthenticationAspect Class
+- 自动拦截带有 `@RequireAuth` 注解的方法和类
+- 从HTTP请求中提取API密钥进行验证
+- 返回标准化的错误响应
+
+#### 3. 配置参数 / Configuration Parameters
+```yaml
+app:
+  auth:
+    enabled: true                        # 全局鉴权开关 / Global auth switch
+    api-key: "your-secret-api-key-2025"  # 固定API密钥 / Fixed API key
+```
+
+### 鉴权流程 / Authentication Flow
+1. **请求拦截** / Request Interception: AOP切面拦截带注解的方法
+2. **密钥提取** / Key Extraction: 从Header或查询参数中提取API密钥
+3. **密钥验证** / Key Validation: 与配置文件中的密钥进行比对
+4. **结果处理** / Result Handling: 验证成功继续执行，失败返回401错误
+
+### 使用方法 / Usage Methods
+
+#### 方法级鉴权 / Method-level Authentication
+```java
+@RequireAuth("Product Query Access")
+@GetMapping("/products")
+public ResponseEntity<List<Product>> getProducts() {
+    // 业务逻辑 / Business logic
+}
+```
+
+#### 类级鉴权 / Class-level Authentication  
+```java
+@RequireAuth("Product Management Access")
+@RestController
+@RequestMapping("/api/products")
+public class ProductController {
+    // 所有方法都需要鉴权 / All methods require authentication
+}
+```
+
+### 鉴权方式示例 / Authentication Method Examples
+
+#### 标准Authorization请求头 (推荐) / Standard Authorization Header (Recommended)
+```bash
+curl -H "Authorization: Bearer your-secret-api-key-2025" http://localhost:8088/api/products
+```
+
+#### 直接Authorization请求头 / Direct Authorization Header
+```bash
+curl -H "Authorization: your-secret-api-key-2025" http://localhost:8088/api/products
+```
+
+#### 查询参数方式 / Query Parameter Method
+```bash
+curl "http://localhost:8088/api/products?apiKey=your-secret-api-key-2025"
+curl "http://localhost:8088/api/products?api_key=your-secret-api-key-2025"
+```
+
+### 错误响应示例 / Error Response Example
+```json
+{
+  "error": "Authentication Failed",
+  "message": "API key is required. Please provide it via Authorization header or apiKey query parameter.",
+  "status": 401,
+  "timestamp": "2024-01-15T10:30:00Z",
+  "usage": {
+    "header_bearer": "Authorization: Bearer your-api-key",
+    "header_direct": "Authorization: your-api-key",
+    "query_param_1": "?apiKey=your-api-key", 
+    "query_param_2": "?api_key=your-api-key"
+  }
+}
+```
+
 ##  API使用示例 / API Usage Examples
 
 ### 1. 商品查询 / Product Query
 ```bash
-# 获取所有商品 / Get all products
-curl http://localhost:8088/api/products
+# 获取所有商品 (标准Bearer鉴权) / Get all products (standard Bearer authentication)
+curl -H "Authorization: Bearer your-secret-api-key-2025" http://localhost:8088/api/products
+
+# 获取所有商品 (直接Authorization鉴权) / Get all products (direct Authorization authentication)
+curl -H "Authorization: your-secret-api-key-2025" http://localhost:8088/api/products
+
+# 使用查询参数鉴权 / Using query parameter authentication
+curl "http://localhost:8088/api/products?apiKey=your-secret-api-key-2025"
 
 # 根据名称搜索商品 / Search products by name
-curl "http://localhost:8088/api/products?name=iPhone"
+curl -H "Authorization: Bearer your-secret-api-key-2025" "http://localhost:8088/api/products?name=iPhone"
 
 # 根据类别筛选商品 / Filter products by category
-curl "http://localhost:8088/api/products?category=Electronics"
+curl -H "Authorization: Bearer your-secret-api-key-2025" "http://localhost:8088/api/products?category=Electronics"
 ```
 
 ### 2. 创建商品 / Create Product
 ```bash
 curl -X POST http://localhost:8088/api/products \
   -H "Content-Type: application/json" \
+  -H "Authorization: Bearer your-secret-api-key-2025" \
   -d '{
     "name": "Test Product",
     "description": "A test product",
@@ -253,23 +387,72 @@ curl -X POST http://localhost:8088/api/products \
 ```
 
 ### 3. MCP协议测试 / MCP Protocol Test
+
+**MCP协议测试 / MCP Protocol Test:**
 ```bash
-# 服务器发现 / Server Discovery
+# 服务器发现 (无需鉴权) / Server Discovery (no auth required)
 curl http://localhost:8088/mcp
 
-# 连接测试 / Connection Test
-curl http://localhost:8088/mcp/test
+# 健康检查 (无需鉴权) / Health Check (no auth required)
+curl http://localhost:8088/mcp/health
+
+# MCP协议调用 (需要鉴权) / MCP Protocol Call (authentication required)
+curl -X POST http://localhost:8088/mcp \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer your-secret-api-key-2025" \
+  -d '{
+    "jsonrpc": "2.0",
+    "id": 1,
+    "method": "tools/list"
+  }'
+
+# 调用工具查询商品 / Tool call to query products
+curl -X POST http://localhost:8088/mcp \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer your-secret-api-key-2025" \
+  -d '{
+    "jsonrpc": "2.0",
+    "id": 2,
+    "method": "tools/call",
+    "params": {
+      "name": "query_products",
+      "arguments": {
+        "status": "ACTIVE"
+      }
+    }
+  }'
 ```
+
+
+
+## ⚠️ 重要提醒 / Important Notice
+
+### 🔐 鉴权必须配置 / Authentication Required
+
+**本项目默认启用API鉴权！所有API请求（除了服务器发现和健康检查）都需要包含有效的API密钥。**
+
+**This project has API authentication enabled by default! All API requests (except server discovery and health check) require a valid API key.**
+
+- **API密钥**: `your-secret-api-key-2025`
+- **配置位置**: `src/main/resources/application.yml`
+- **鉴权状态**: 默认启用 (enabled: true)
+
+**测试时请务必包含Authorization头，否则会收到401错误！**
 
 ## 🐛 故障排除 / Troubleshooting
 
 ### 常见问题 / Common Issues
 
-1. **端口被占用** / Port Already in Use
+1. **401 Unauthorized错误** / 401 Unauthorized Error
+   - 确保请求中包含正确的Authorization头
+   - 检查API密钥是否正确: `your-secret-api-key-2025`
+   - 验证application.yml中的鉴权配置
+
+2. **端口被占用** / Port Already in Use
    - 检查端口8088是否被其他应用占用
    - 修改 `application.yml` 中的端口配置
 
-2. **数据库连接失败** / Database Connection Failed
+3. **数据库连接失败** / Database Connection Failed
    - 确保 `./data` 目录存在且可写
    - 检查H2数据库文件权限
 
@@ -278,7 +461,13 @@ curl http://localhost:8088/mcp/test
    - 检查网络连接和防火墙设置
    - 查看服务器日志获取详细错误信息
 
-4. **Java版本问题** / Java Version Issue
+4. **API鉴权失败** / API Authentication Failed
+   - 确认API密钥配置正确: `app.auth.api-key` 
+   - 检查请求是否包含正确的API密钥
+   - 验证鉴权方式: Authorization请求头 (`Authorization: Bearer your-key`) 或查询参数 (`apiKey`, `api_key`)
+   - 确认鉴权功能已启用: `app.auth.enabled=true`
+
+5. **Java版本问题** / Java Version Issue
    - 确保使用JDK 17或更高版本
    - 检查JAVA_HOME环境变量
 
@@ -294,6 +483,7 @@ After application startup, check console logs for detailed runtime information a
  **MCP协议支持** / MCP Protocol Support - 与主流AI平台无缝集成
  **多平台兼容** / Multi-platform Compatible - 支持Dify、CherryStudio等
  **实时数据流** / Real-time Streaming - 支持SSE流式数据传输
+ **API安全鉴权** / API Security Authentication - AOP切面式鉴权，保护所有接口
  **完整的CRUD操作** / Complete CRUD Operations - 支持所有基本数据操作
  **事务管理** / Transaction Management - 确保数据一致性
  **缓存支持** / Caching Support - 提高查询性能

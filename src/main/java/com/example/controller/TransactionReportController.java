@@ -1,5 +1,6 @@
 package com.example.controller;
 
+import com.example.annotation.RequireAuth;
 import com.example.dto.TransactionReportDto;
 import com.example.service.TransactionReportService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -19,9 +20,13 @@ import java.util.List;
  * Provides 1 endpoint: Transaction Statistics Report Query
  * 提供1个端点：交易统计报表查询
  * 
+ * @RequireAuth Applied to secure all report operations
+ * @RequireAuth 应用于保护所有报表操作
+ * 
  * @author Spring Boot MCP
  * @version 1.0.0
  */
+@RequireAuth("Report Access")
 @RestController
 @RequestMapping("/api/reports")
 @CrossOrigin(origins = "*")

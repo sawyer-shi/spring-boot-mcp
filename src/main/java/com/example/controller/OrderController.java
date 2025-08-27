@@ -1,5 +1,6 @@
 package com.example.controller;
 
+import com.example.annotation.RequireAuth;
 import com.example.entity.Order;
 import com.example.service.OrderService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -22,9 +23,13 @@ import java.util.Optional;
  * Provides 3 endpoints: Query, Create, Update
  * 提供3个端点：查询、创建、更新
  * 
+ * @RequireAuth Applied to secure all order operations
+ * @RequireAuth 应用于保护所有订单操作
+ * 
  * @author Spring Boot MCP
  * @version 1.0.0
  */
+@RequireAuth("Order Management Access")
 @RestController
 @RequestMapping("/api/orders")
 @CrossOrigin(origins = "*")

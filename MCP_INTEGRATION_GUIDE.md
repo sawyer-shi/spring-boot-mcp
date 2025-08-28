@@ -2,7 +2,7 @@
 
 本文档详细说明如何在现有的Spring Boot项目中添加MCP (Model Context Protocol) Server功能，让你的Spring Boot应用能够与AI平台（如Dify、CherryStudio等）无缝集成。
 
-本指南完全基于项目中的 `StreamableMcpController` 实现，提供最真实和可用的集成方案。
+本指南完全基于项目中的 `MCPController` 实现，提供最真实和可用的集成方案。
 
 ## 📋 前置条件 / Prerequisites
 
@@ -56,7 +56,7 @@
 这是核心步骤，创建完整的MCP Server控制器。**以下代码兼容所有JDK版本（8+）和Spring Boot版本（2.0+）**：
 
 ```java
-// src/main/java/com/yourpackage/controller/StreamableMcpController.java
+// src/main/java/com/yourpackage/controller/MCPController.java
 package com.yourpackage.controller;
 
 // 通用import - 根据你的Spring Boot版本自动适配
@@ -76,7 +76,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.io.IOException;
 
 /**
- * StreamableMcpController - Standardized MCP Controller / 标准化MCP控制器
+ * MCPController - Standardized MCP Controller / 标准化MCP控制器
  * 
  * Implements StreamableHTTP MCP protocol for AI platform integration:
  * - Follows JSON-RPC 2.0 specification
@@ -93,7 +93,7 @@ import java.io.IOException;
 @RestController
 @RequestMapping("/mcp")
 @CrossOrigin(originPatterns = "*", allowCredentials = "false")
-public class StreamableMcpController {
+public class MCPController {
 
     // SSE connections for streaming / SSE连接用于流式传输
     private final Map<String, SseEmitter> sseConnections = new ConcurrentHashMap<>();
@@ -534,14 +534,14 @@ public class StreamableMcpController {
 
 ### 第三步：实现业务工具 / Step 3: Implement Business Tools
 
-根据`StreamableMcpController`的真实实现，以下是完整的业务工具系统。这个系统包含了产品管理、客户管理、订单管理和报告生成等完整的业务功能：
+根据`MCPController`的真实实现，以下是完整的业务工具系统。这个系统包含了产品管理、客户管理、订单管理和报告生成等完整的业务功能：
 
 ```java
 // ==================== Tool Implementation / 工具实现 ====================
 
 /**
  * Execute tool calls / 执行工具调用
- * 完全基于StreamableMcpController的真实实现，兼容JDK 8+
+ * 完全基于MCPController的真实实现，兼容JDK 8+
  */
 private String executeToolCall(String toolName, Map<String, Object> arguments, String clientType) {
     try {
@@ -767,7 +767,7 @@ private String executeReportGeneration(Map<String, Object> arguments, String cli
 
 /**
  * Create tools list / 创建工具列表
- * 完全基于StreamableMcpController的真实工具定义
+ * 完全基于MCPController的真实工具定义
  */
 private List<Map<String, Object>> createToolsList() {
     return Arrays.asList(

@@ -22,7 +22,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.io.IOException;
 
 /**
- * StreamableMcpController - Standardized MCP Controller / 标准化MCP控制器
+ * MCPController - Standardized MCP Controller / 标准化MCP控制器
  * 
  * Implements StreamableHTTP MCP protocol for AI platform integration:
  * - Follows JSON-RPC 2.0 specification
@@ -39,7 +39,7 @@ import java.io.IOException;
 @RestController
 @RequestMapping("/mcp")
 @CrossOrigin(originPatterns = "*", allowCredentials = "false")
-public class StreamableMcpController {
+public class MCPController {
 
     @Autowired
     private ProductService productService;

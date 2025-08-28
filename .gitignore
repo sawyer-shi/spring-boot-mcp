@@ -63,3 +63,7 @@ Thumbs.db
 # Application specific
 data/
 logs/
+
+# Ignore blog and temporary documentation files
+blog-*.md
+*.draft.md

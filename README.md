@@ -9,7 +9,21 @@
 > **Project Type / 项目类型:** Open Source / 开源项目  
 > **GitHub Repository / 项目地址:** https://github.com/sawyer-shi/spring-boot-mcp
 
+---
+
+## 🌐 Language / 语言选择
+
+**Choose your preferred language / 选择您的首选语言：**
+
+| 🇨🇳 [中文版](#中文版--chinese-version) | 🇺🇸 [English Version](#english-version) |
+|:---:|:---:|
+| 完整的中文集成指南 | Complete English Integration Guide |
+
+---
+
 ## 中文版 / Chinese Version
+
+[🔝 Back to Language Selection / 返回语言选择](#-language--语言选择)
 
 ### 🚀 快速集成MCP到您的Spring Boot项目
 
@@ -305,6 +319,8 @@ AI：我来为您创建新项目... [调用您的创建工具]
 ---
 
 ## English Version
+
+[🔝 Back to Language Selection / 返回语言选择](#-language--语言选择)
 
 ### 🚀 Quick MCP Integration for Your Spring Boot Project
 
@@ -617,6 +633,20 @@ If you encounter any issues during integration, please:
 ---
 
 **Happy coding! 🎉 / 祝您编码愉快！🎉**
+
+---
+
+## 🔗 Quick Navigation / 快速导航
+
+| Section / 章节 | 中文版 | English Version |
+|:---|:---:|:---:|
+| Language Selection / 语言选择 | [🌐 语言选择](#-language--语言选择) | [🌐 Language Selection](#-language--语言选择) |
+| Getting Started / 快速开始 | [🚀 快速集成](#-快速集成mcp到您的spring-boot项目) | [🚀 Quick Integration](#-quick-mcp-integration-for-your-spring-boot-project) |
+| Copy Files / 复制文件 | [📁 第一部分](#第一部分复制mcp控制器文件) | [📁 Part 1](#part-1-copy-mcp-controller-file) |
+| Business Logic / 业务逻辑 | [🔧 第二部分](#第二部分替换业务工具方法) | [🔧 Part 2](#part-2-replace-business-tool-methods) |
+| Deployment / 部署配置 | [🚀 第三部分](#第三部分启动项目并配置mcp服务) | [🚀 Part 3](#part-3-start-project-and-configure-mcp-service) |
+| Advanced Config / 高级配置 | [⚙️ 高级配置](#-高级配置) | [⚙️ Advanced Config](#-advanced-configuration) |
+| Resources / 资源链接 | [📚 相关资源](#-additional-resources) | [📚 Additional Resources](#-additional-resources) |
 
 ---
 

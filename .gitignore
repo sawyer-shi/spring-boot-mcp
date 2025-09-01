@@ -61,7 +61,7 @@ Thumbs.db
 *.temp
 
 # Application specific
-data/
+# data/ - 注释掉这行，允许data目录和其中的文件被提交
 logs/
 
 # Ignore blog and temporary documentation files

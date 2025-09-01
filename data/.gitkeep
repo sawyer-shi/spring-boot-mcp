@@ -1,0 +1,4 @@
+# This file ensures the data directory is included in git
+# 这个文件确保data目录被包含在git中
+# The actual database files are ignored but the directory structure is preserved
+# 实际的数据库文件被忽略，但目录结构被保留
